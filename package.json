@@ -8,7 +8,10 @@
     "mock-server": "node test-server.js",
     "build": "vite build",
     "lint": "eslint .",
-    "preview": "vite preview"
+    "preview": "vite preview",
+    "vyom:dev": "vyom dev",
+    "vyom:build": "vyom build",
+    "vyom:doctor": "vyom doctor"
   },
   "dependencies": {
     "@codemirror/autocomplete": "^6.20.3",
@@ -46,5 +49,11 @@
     "eslint-plugin-react-refresh": "^0.5.2",
     "globals": "^17.5.0",
     "vite": "^8.0.10"
+  },
+  "vyom": {
+    "devCmd": "npm run dev -- --port 5173 --strictPort",
+    "devUrl": "http://localhost:5173",
+    "buildCmd": "npm run build",
+    "buildDir": "./dist"
   }
 }

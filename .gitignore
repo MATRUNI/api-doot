@@ -24,3 +24,7 @@ dist-ssr
 *.sw?
 .env
 scratch
+src/vyom.d.ts
+out/
+sankram
+

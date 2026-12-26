@@ -1,6 +1,6 @@
 # ⚡ Stress Testing Engine
 
-The **Stress Testing Engine** is a high-throughput, memory-safe load generation and telemetry system built directly into API.OS. It empowers developers and QA engineers to benchmark API resilience, analyze response latency distributions, uncover concurrency bottlenecks, and detect server-side rate limits under parallel or serial traffic—all from within the browser.
+The **Stress Testing Engine** is a high-throughput, memory-safe load generation and telemetry system built directly into APIDoot. It empowers developers and QA engineers to benchmark API resilience, analyze response latency distributions, uncover concurrency bottlenecks, and detect server-side rate limits under parallel or serial traffic—all from within the browser.
 
 ---
 
@@ -11,7 +11,7 @@ Traditional browser-based load generation tools suffer from three catastrophic d
 2. **Memory Leaks from Response Accumulation:** Buffering response payloads into JavaScript heap memory exhausts RAM within seconds when executing thousands of requests.
 3. **Artificial Browser Concurrency Throttles:** Browsers limit parallel HTTP/1.1 connections to [~6 sockets per origin (RFC 7230)](https://datatracker.ietf.org/doc/html/rfc7230#section-6.4), artificially stalling tests without the user's knowledge.
 
-The API.OS Stress Engine was engineered specifically to solve all three problems through **zero-allocation stream handling**, a **dynamic parallel worker pool**, **uniform reservoir sampling**, and an optional **compiled local proxy agent**.
+The APIDoot Stress Engine was engineered specifically to solve all three problems through **zero-allocation stream handling**, a **dynamic parallel worker pool**, **uniform reservoir sampling**, and an optional **compiled local proxy agent**.
 
 ---
 
@@ -104,7 +104,7 @@ When $p50$ is low (e.g., 40ms) but $p99$ is high (e.g., 1,800ms), look for:
 
 ```
    ┌──────────────────────────────────────────────────────────────┐
-   │                       API.OS UI                              │
+   │                       APIDoot UI                             │
    │  [Method] [URL] [Total Requests: 50,000] [Concurrency: 50x]  │
    └──────────────────────────────┬───────────────────────────────┘
                                   │ Starts Runner

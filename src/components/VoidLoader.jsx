@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import '../style/VoidLoader.css';
+import appIcon from '../assets/apidoot-icon.png';
 
 function VoidLoader({currentPhase}) {
   
@@ -26,7 +27,8 @@ function VoidLoader({currentPhase}) {
         
         {/* Center UI Metrics */}
         <div className="loader-core">
-          <span className="loader-brand">API.OS</span>
+          <img src={appIcon} alt="APIDoot" style={{ width: 26, height: 26, objectFit: 'contain' }} />
+          <span className="loader-brand">APIDoot</span>
           <div className="pulse-ring"></div>
         </div>
       </div>

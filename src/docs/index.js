@@ -8,7 +8,7 @@ export const docsRegistry = [
   {
     id: 'getting-started',
     title: 'Getting Started',
-    description: 'Learn the basics of the API.OS workbench.',
+    description: 'Learn the basics of the APIDoot workbench.',
     icon: 'Terminal',
     content: gettingStarted
   },

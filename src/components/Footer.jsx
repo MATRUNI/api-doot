@@ -169,7 +169,7 @@ export default function SystemFooter() {
           title="Return to Hub"
         >
           <House size={15}/>
-          API.OS
+          APIDoot
         </button>
 
         <div className="prism-divider" aria-hidden="true" />

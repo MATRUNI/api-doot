@@ -619,7 +619,7 @@ export default function KernelTerminal() {
 
               <div className="terminal-session-title">
                 <TerminalIcon size={13} className="terminal-brand-icon" />
-                <span className="session-user">{user?`${user.username}@api-os`:'operator@api-os'}</span>
+                <span className="session-user">{user?`${user.username}@api-doot`:'operator@api-doot'}</span>
                 <span className="session-sep">:</span>
                 <span className="session-path">~</span>
                 <span className="version-tag">(kernel-v1.5)</span>
@@ -677,7 +677,7 @@ export default function KernelTerminal() {
                 {log.type === 'command' ? (
                   <div className="command-stream-line">
                     <span className="terminal-prompt-glyph">
-                      <span className="prompt-user">{user?`${user.username}@api-os`:'operator@api-os'}</span>
+                      <span className="prompt-user">{user?`${user.username}@api-doot`:'operator@api-doot'}</span>
                       <span className="prompt-sep">:</span>
                       <span className="prompt-dir">~</span>
                       <span className="prompt-symbol">$</span>
@@ -714,7 +714,7 @@ export default function KernelTerminal() {
             {!isExecuting && (
               <div className="terminal-active-prompt-line">
                 <span className="terminal-prompt-glyph">
-                  <span className="prompt-user">{user?`${user.username}@api-os`:'operator@api-os'}</span>
+                  <span className="prompt-user">{user?`${user.username}@api-doot`:'operator@api-doot'}</span>
                   <span className="prompt-sep">:</span>
                   <span className="prompt-dir">~</span>
                   <span className="prompt-symbol">$</span>

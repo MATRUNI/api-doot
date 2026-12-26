@@ -7,6 +7,7 @@ import Console from './components/Console'
 import FetchComponent from './components/FetchComponent'
 import HomeHero from './components/HomeHero'
 import Auth from './components/Auth'
+import NotFound from './components/NotFound'
 import { LibraryContext } from './context/LibraryContext'
 import { UserContext } from './context/UserContext'
 import { me } from './services/AuthCall'
@@ -31,6 +32,7 @@ const router=new createBrowserRouter([
     {
       path:'/',
       element:<Home/>,
+      errorElement:<NotFound />,
       children:[
         {
           path:'',
@@ -73,8 +75,16 @@ const router=new createBrowserRouter([
         {
           path:'/profile',
           element:<UserProfileManifest/>
+        },
+        {
+          path:'*',
+          element:<NotFound />
         }
       ]
+    },
+    {
+      path:'*',
+      element:<NotFound />
     }
   ]}
 ])

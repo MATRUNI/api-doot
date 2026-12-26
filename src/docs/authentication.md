@@ -1,6 +1,6 @@
 # Authentication Gateway
 
-Accessing restricted zones (like the Comm Matrix, Voice Rooms, and Shared Inbox) requires establishing a secure session. API.OS employs a strict, terminal-themed authentication pipeline (the `AUTH_MODULE_V1`) to verify Operator identities.
+Accessing restricted zones (like the Comm Matrix, Voice Rooms, and Shared Inbox) requires establishing a secure session. APIDoot employs a strict, terminal-themed authentication pipeline (the `AUTH_MODULE_V1`) to verify Operator identities.
 
 ---
 
@@ -13,7 +13,7 @@ For returning Operators, establishing a session is straightforward:
 3. Input your `EMAIL_ADDRESS` and your `ACCESS_KEY` (Password).
 4. Click **ESTABLISH_SESSION**.
 
-Behind the scenes, API.OS negotiates an encrypted connection with the `SECURE_NODE` and drops an HTTP-only JWT cookie to maintain your state.
+Behind the scenes, APIDoot negotiates an encrypted connection with the `SECURE_NODE` and drops an HTTP-only JWT cookie to maintain your state.
 
 ---
 

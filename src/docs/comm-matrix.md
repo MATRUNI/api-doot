@@ -1,6 +1,6 @@
 # The Comm Matrix
 
-API.OS isn't meant to be used in isolation. The **Comm Matrix** is a suite of real-time collaboration tools powered by a persistent `Socket.IO` connection and peer-to-peer WebRTC.
+APIDoot isn't meant to be used in isolation. The **Comm Matrix** is a suite of real-time collaboration tools powered by a persistent `Socket.IO` connection and peer-to-peer WebRTC.
 
 > [!WARNING]
 > Access to the Comm Matrix requires an active, authenticated Operator Profile. Unauthenticated users cannot access chat, voice rooms, or receive configuration shares.
@@ -28,7 +28,7 @@ The chat input doubles as a command-line interface. Commands are executed locall
 
 ## 2. Live Configuration Sharing
 
-One of the most powerful features in API.OS is **Config Sharing**, allowing teams to bypass exporting JSON files or copying cURL strings.
+One of the most powerful features in APIDoot is **Config Sharing**, allowing teams to bypass exporting JSON files or copying cURL strings.
 
 ### The Pipeline
 1. Build a complex request in the **Endpoints** tab.
@@ -45,7 +45,7 @@ The target Operator will instantly receive a notification on their `FloatingShar
 Sometimes text isn't enough when debugging a complex backend issue.
 
 > [!IMPORTANT]
-> API.OS features built-in peer-to-peer Voice Calling powered by a custom WebRTC integration.
+> APIDoot features built-in peer-to-peer Voice Calling powered by a custom WebRTC integration.
 
 By toggling from `TEXT_STREAM` to `VOICE_ROOM` in the Comm Matrix shell:
 * **Audio Handshake:** The system securely negotiates an audio stream (`/silence.wav` is played to unlock browser audio policies).

@@ -1,14 +1,14 @@
 # Getting Started
 
-Welcome to the **API.OS Workbench**, a next-generation local API client that merges high-performance HTTP testing with real-time peer-to-peer collaboration. 
+Welcome to the **APIDoot Workbench**, a next-generation local API client that merges high-performance HTTP testing with real-time peer-to-peer collaboration. 
 
-This isn't just an API tester—it's a **Comm Matrix**. API.OS allows teams to share configurations instantly, debug together via WebRTC voice channels, and execute complex networked workflows without leaving the interface.
+This isn't just an API tester—it's a **Comm Matrix**. APIDoot allows teams to share configurations instantly, debug together via WebRTC voice channels, and execute complex networked workflows without leaving the interface.
 
 ---
 
 ## The Core Philosophy
 
-Traditional API clients trap your configurations in local environments or require cumbersome export/import cycles. API.OS solves this by integrating:
+Traditional API clients trap your configurations in local environments or require cumbersome export/import cycles. APIDoot solves this by integrating:
 
 1. **Robust HTTP Execution:** A powerful request engine supporting all standard methods (`GET`, `POST`, `PUT`, `PATCH`, `DELETE`) with dynamic headers and query parameter injection.
 2. **The Shared Inbox:** A real-time WebSocket layer that allows you to instantly "beam" an entire request setup to any registered operator, regardless of whether they are currently online.
@@ -16,13 +16,13 @@ Traditional API clients trap your configurations in local environments or requir
 
 > [!TIP]
 > **CORS Bypass via Local Agent**
-> Browser-based clients inherently face Cross-Origin Resource Sharing (CORS) blocks. To bypass this, click the Server icon in the navigation bar to download the **Sankram C Reverse Proxy**. When active, API.OS automatically routes traffic through the agent to ensure 100% success rates on external endpoints.
+> Browser-based clients inherently face Cross-Origin Resource Sharing (CORS) blocks. To bypass this, click the Server icon in the navigation bar to download the **Sankram C Reverse Proxy**. When active, APIDoot automatically routes traffic through the agent to ensure 100% success rates on external endpoints.
 
 ---
 
 ## Exploring the Modules
 
-API.OS is divided into several specialized modules accessible via the navigation bar.
+APIDoot is divided into several specialized modules accessible via the navigation bar.
 
 ### 1. Endpoints (The Builder)
 This is your primary workspace. 
@@ -58,7 +58,7 @@ Select an endpoint from the catalog, fill in any required template variables, an
 
 ## Real-time Collaboration
 
-API.OS truly shines when used with a team. Once you authenticate, you unlock the Comm Matrix.
+APIDoot truly shines when used with a team. Once you authenticate, you unlock the Comm Matrix.
 
 ### Config Sharing
 Instead of copying cURL commands into Slack:

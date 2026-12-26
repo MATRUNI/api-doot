@@ -89,6 +89,7 @@ function HomeContent() {
       return
     }
 
+    const vyomWin = typeof window !== 'undefined' ? window.vyom?.window : null
     const isLight = document.documentElement.classList.contains('light-theme')
     const isFullscreen = Boolean(document.fullscreenElement)
     const selectedText = window.getSelection()?.toString().trim() || ''
@@ -176,11 +177,13 @@ function HomeContent() {
         },
       },
       {
-        label: isFullscreen ? 'Exit Fullscreen' : 'Toggle Fullscreen',
+        label: vyomWin ? 'Toggle Maximize' : (isFullscreen ? 'Exit Fullscreen' : 'Toggle Fullscreen'),
         icon: isFullscreen ? Minimize : Maximize,
         shortcut: 'F11',
         onClick: () => {
-          if (!document.fullscreenElement) {
+          if (vyomWin?.toggleMaximize) {
+            vyomWin.toggleMaximize().catch(() => {})
+          } else if (!document.fullscreenElement) {
             document.documentElement.requestFullscreen().catch(() => {})
           } else {
             document.exitFullscreen().catch(() => {})

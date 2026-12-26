@@ -7,8 +7,6 @@
     justify-content: space-between;
     align-items: center;
     z-index: 1000;
-    -webkit-backdrop-filter: blur(12px);
-    backdrop-filter: blur(12px);
     box-sizing: border-box;
     -webkit-user-select: none;
     -ms-user-select: none;
@@ -42,7 +40,15 @@
     cursor: pointer;
     display: flex;
     align-items: center;
-    gap: 0.2rem;
+    gap: 0.35rem;
+}
+
+.brand-logo-icon {
+    width: 18px;
+    height: 18px;
+    object-fit: contain;
+    display: block;
+    flex-shrink: 0;
 }
 #logo sub{
     color: var(--accent-color);
@@ -505,4 +511,104 @@
 .search-results-container {
     max-height: 300px;
     margin-top: 16px;
+}
+
+/* Vyom Frameless Window Controls */
+#utility-nav.vyom-frameless-nav {
+    top: 0;
+    left: 0;
+    right: 0;
+    padding: 12px 15px 6px 15px;
+    cursor: grab;
+}
+
+#utility-nav.vyom-frameless-nav:active {
+    cursor: grabbing;
+}
+
+.nav-right-actions {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.vyom-window-controls {
+    display: flex;
+    align-items: center;
+    gap: 2px;
+    padding: 4px;
+    cursor: default;
+}
+
+.vyom-drag-strip {
+    display: none;
+}
+
+@media (max-width: 1220px) {
+    #utility-nav.vyom-frameless-nav {
+        position: static;
+        display: block;
+        padding: 0;
+    }
+    .vyom-drag-strip {
+        display: block;
+        position: fixed;
+        top: 0;
+        left: 0;
+        right: 0;
+        height: 58px;
+        z-index: 999;
+        cursor: grab;
+    }
+    .vyom-drag-strip:active {
+        cursor: grabbing;
+    }
+    .vyom-frameless-nav .nav-group:nth-child(3) {
+        right: 142px;
+    }
+    .vyom-frameless-nav .nav-right-actions {
+        position: fixed;
+        top: 12px;
+        right: 12px;
+        z-index: 1010;
+    }
+    .vyom-window-controls {
+        background: color-mix(in srgb, var(--card-bg) 80%, transparent);
+        border: 1px solid var(--border-color);
+        -webkit-backdrop-filter: blur(10px);
+        backdrop-filter: blur(10px);
+        border-radius: 10px;
+        padding: 3px;
+        height: 36px;
+    }
+}
+
+.vyom-win-btn {
+    width: 28px;
+    height: 28px;
+    border: none;
+    background: transparent;
+    color: var(--text-muted);
+    border-radius: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: background-color 0.16s ease, color 0.16s ease;
+    padding: 0;
+}
+
+.vyom-win-btn:hover {
+    background: rgba(128, 128, 128, 0.14);
+    color: var(--text-main);
+}
+
+.vyom-pin-btn.active {
+    color: var(--brand-color, #a855f7);
+    background: rgba(168, 85, 247, 0.14);
+}
+
+.vyom-close-btn:hover {
+    background: #ef4444;
+    color: #ffffff;
 }

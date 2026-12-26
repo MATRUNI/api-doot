@@ -4,9 +4,9 @@ import '../style/NavBar.css';
 import { useLocation, useNavigate } from 'react-router-dom';
 import ThemeToggle from './ThemeToogle';
 import { UserContext } from '../context/UserContext';
-import { Search, X, Zap, Database, Book, Terminal, History, LogIn, User,MessageSquareCodeIcon, Server } from 'lucide-react';
+import { Search, X, Database, Book, Terminal, History, LogIn, User, MessageSquareCodeIcon, Minus, Square, Copy, Pin } from 'lucide-react';
+import appIcon from '../assets/apidoot-icon.png';
 import { SocketContext } from '../context/SocketContext';
-import { ProxyContext } from '../context/ProxyContext';
 import { docsRegistry } from '../docs/index.js';
 import { appear } from '../animations/Motion';
 import { useTerminal } from '../context/TerminalContext';
@@ -18,11 +18,56 @@ function NavBar() {
     const [searchQuery, setSearchQuery] = useState('');
     const activeBtn = (path) => location.pathname === path;
     const { user } = useContext(UserContext);
-    const { isProxyRunning, proxyPort, isProxyModalOpen, setIsProxyModalOpen } = useContext(ProxyContext);
     const { isTerminalOpen, toggleTerminal } = useTerminal();
 
     const isChatActive = location.pathname === '/chat';
     const { stopRing } = useContext(SocketContext);
+
+    const vyomWin = typeof window !== 'undefined' ? window.vyom?.window : null;
+    const [isMaximized, setIsMaximized] = useState(false);
+    const [isPinned, setIsPinned] = useState(false);
+
+    useEffect(() => {
+        if (!vyomWin?.isMaximized) return;
+        vyomWin.isMaximized().then((max) => setIsMaximized(Boolean(max))).catch(() => {});
+    }, [vyomWin]);
+
+    const isInteractiveTarget = (target) =>
+        Boolean(target.closest('button, input, a, .nav-group, .btn, .terminal-nav-trigger, .proxy-indicator, #profile, .search, .vyom-win-btn, #logo, [role="button"]'));
+
+    const handleToggleMaximize = async () => {
+        if (!vyomWin) return;
+        try {
+            await vyomWin.toggleMaximize?.();
+            if (vyomWin.isMaximized) {
+                const max = await vyomWin.isMaximized();
+                setIsMaximized(Boolean(max));
+            } else {
+                setIsMaximized((prev) => !prev);
+            }
+        } catch {}
+    };
+
+    const handleTogglePin = async () => {
+        if (!vyomWin?.setAlwaysOnTop) return;
+        const next = !isPinned;
+        try {
+            await vyomWin.setAlwaysOnTop(next);
+            setIsPinned(next);
+        } catch {}
+    };
+
+    const handleNavMouseDown = (e) => {
+        if (!vyomWin || e.button !== 0) return;
+        if (isInteractiveTarget(e.target)) return;
+        vyomWin.startDrag?.().catch(() => {});
+    };
+
+    const handleNavDoubleClick = (e) => {
+        if (!vyomWin) return;
+        if (isInteractiveTarget(e.target)) return;
+        handleToggleMaximize();
+    };
 
     useEffect(() => {
       if (!isChatActive) {
@@ -62,12 +107,14 @@ function NavBar() {
     return (
         <>
         <motion.nav id="utility-nav" 
-        className={isChatActive ? 'chat-workspace-active' : ''}
+        className={`${isChatActive ? 'chat-workspace-active' : ''} ${vyomWin ? 'vyom-frameless-nav' : ''}`.trim()}
+        onMouseDown={handleNavMouseDown}
+        onDoubleClick={handleNavDoubleClick}
         initial="hidden"
         animate="visible"
         {...appear}>
             <div className="nav-group" onClick={() => { navigate('/'); }}>
-                <span id="logo"><Zap size={14}/> API.OS<sub>v{(import.meta.env.VITE_VERSION)}</sub></span>
+                <span id="logo"><img src={appIcon} alt="APIDoot" className="brand-logo-icon" /> APIDoot<sub>v{(import.meta.env.VITE_VERSION)}</sub></span>
             </div>
 
             <div className="nav-group main-links">
@@ -88,14 +135,6 @@ function NavBar() {
                     <span className="terminal-nav-text">CLI</span>
                     <span className="terminal-nav-badge">Ctrl+`</span>
                 </div>
-                <div 
-                    className={`proxy-indicator ${isProxyRunning ? 'active' : 'offline'}`}
-                    onClick={() => setIsProxyModalOpen(true)}
-                    title={isProxyRunning ? `Sankram Proxy is active on :${proxyPort || 17777} (⚡ Powered by Sankram)` : "Sankram Proxy is offline (⚡ Powered by Sankram - Click to setup)"}
-                >
-                    <Server size={14} className="proxy-icon" />
-                    <span className="proxy-text">{isProxyRunning ? 'Active' : 'Offline'}</span>
-                </div>
                 <div className='search'>
                     <input type="text" placeholder='⌘ + K to Search' readOnly onClick={() => setIsSearchOpen(true)} />
                     <Search className="search-icon" size={18} onClick={() => setIsSearchOpen(true)} />
@@ -108,7 +147,46 @@ function NavBar() {
                 </div>
             </div>
             
-            <ThemeToggle location='nav'/>
+            <div className="nav-right-actions">
+                <ThemeToggle location='nav'/>
+                {vyomWin && (
+                    <div className="nav-group vyom-window-controls" aria-label="Window controls">
+                        <button
+                            type="button"
+                            className={`vyom-win-btn vyom-pin-btn ${isPinned ? 'active' : ''}`}
+                            onClick={handleTogglePin}
+                            title={isPinned ? 'Unpin window' : 'Always on top'}
+                        >
+                            <Pin size={13} />
+                        </button>
+                        <button
+                            type="button"
+                            className="vyom-win-btn"
+                            onClick={() => vyomWin.minimize?.()}
+                            title="Minimize"
+                        >
+                            <Minus size={14} />
+                        </button>
+                        <button
+                            type="button"
+                            className="vyom-win-btn"
+                            onClick={handleToggleMaximize}
+                            title={isMaximized ? 'Restore' : 'Maximize'}
+                        >
+                            {isMaximized ? <Copy size={12} /> : <Square size={12} />}
+                        </button>
+                        <button
+                            type="button"
+                            className="vyom-win-btn vyom-close-btn"
+                            onClick={() => vyomWin.close?.()}
+                            title="Close"
+                        >
+                            <X size={14} />
+                        </button>
+                    </div>
+                )}
+            </div>
+            {vyomWin && <div className="vyom-drag-strip" aria-hidden="true" />}
         </motion.nav>
         
         <AnimatePresence>

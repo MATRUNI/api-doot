@@ -14,6 +14,7 @@ import {
   Database
 } from 'lucide-react';
 import { ContextMenuContext } from '../../context/ContextMenuContext';
+import { useConfirm } from '../../context/ConfirmContext';
 import { TabContext } from '../../context/TabContext';
 import { prismMotion, fadeFromLeft, fadeFromRight, gridVariants, cardVariants } from '../../animations/Motion';
 import '../../style/Endpoints.css';
@@ -23,6 +24,7 @@ export default function Overview({ username, email, isVerified, createdAt }) {
   const [logs, setLogs] = useState([]);
   const navigate = useNavigate();
   const { openContextMenu, copyToClipboard, showFloatingPill } = useContext(ContextMenuContext);
+  const { confirm } = useConfirm();
   const { handleAddTab } = useContext(TabContext) || {};
 
   useEffect(() => {
@@ -38,7 +40,13 @@ export default function Overview({ username, email, isVerified, createdAt }) {
   }, []);
 
   const handlePurgeLogs = async () => {
-    if (window.confirm("Purge all live system request history?")) {
+    const confirmed = await confirm({
+      title: 'PURGE_REQUEST_STREAM',
+      message: 'Purge all live system request history?',
+      confirmLabel: 'PURGE_LOGS',
+      danger: true,
+    });
+    if (confirmed) {
       await clearHistoryDB();
       setLogs([]);
       if (showFloatingPill) showFloatingPill("Live request logs purged!");

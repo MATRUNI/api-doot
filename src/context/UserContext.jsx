@@ -1,6 +1,7 @@
 import { createContext, useState, useEffect, useContext } from 'react';
 import { LogoutCall } from '../services/AuthCall';
 import { LibraryContext } from './LibraryContext';
+import { useConfirm } from './ConfirmContext';
 // 1. Changed setUser default to a safe dummy function
 export const UserContext = createContext({
   user: null,
@@ -13,6 +14,7 @@ export function UserProvider({ children }) {
   const [user, setUser] = useState(null);
   const [loading, setLoading] = useState(true);
   const { setAPIList } = useContext(LibraryContext)
+  const { confirm } = useConfirm();
 
   useEffect(() => {
     const checkSession = async () => {
@@ -25,9 +27,12 @@ export function UserProvider({ children }) {
     checkSession();
   }, []); 
     const handleLogout = async () => {
-        const confirmed = window.confirm(
-          "Are you sure you want to logout?"
-        );
+        const confirmed = await confirm({
+          title: 'END_OPERATOR_SESSION',
+          message: 'Are you sure you want to logout?',
+          confirmLabel: 'LOGOUT',
+          danger: true,
+        });
       
         if (!confirmed) {
             return;

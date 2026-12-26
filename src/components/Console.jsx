@@ -7,6 +7,7 @@ import { prismMotion, fadeFromLeft, fadeFromRight } from "../animations/Motion.j
 import '../style/console.css';
 import { formatContent } from '../services/contentTypeHandler.js';
 import { ContextMenuContext } from '../context/ContextMenuProvider.jsx';
+import { useConfirm } from '../context/ConfirmContext.jsx';
 import { TabContext } from '../context/TabContext.jsx';
 import { getHistory, clearHistory as clearHistoryDB, deleteHistoryItem, getHistoryTableSize } from '../services/history.js';
 
@@ -17,6 +18,7 @@ function Console() {
   
   const { setURL, setMethod, setRequest, setResponse } = useContext(RequestContext);
   const { openContextMenu } = useContext(ContextMenuContext);
+  const { confirm } = useConfirm();
   const { handleAddTab } = useContext(TabContext)
   const navigate = useNavigate();
 
@@ -58,7 +60,13 @@ function Console() {
   }, []);
 
   const clearHistory = async () => {
-    if (window.confirm("Purge all terminal workspace memory caches?")) {
+    const confirmed = await confirm({
+      title: 'PURGE_TERMINAL_CACHE',
+      message: 'Purge all terminal workspace memory caches?',
+      confirmLabel: 'PURGE',
+      danger: true,
+    });
+    if (confirmed) {
       await clearHistoryDB();
       setLogs([]);
       setStorageSize({ bytes: 0, formatted: '0.00 B', count: 0 });

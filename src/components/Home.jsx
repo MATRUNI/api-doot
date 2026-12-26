@@ -4,6 +4,7 @@ import { Outlet, useNavigate, useLocation } from 'react-router-dom'
 import StartBootLoader from './StartBootLoader'
 import SystemFooter from './Footer'
 import { ContextMenuContext, ContextMenuProvider } from '../context/ContextMenuProvider'
+import { useConfirm } from '../context/ConfirmContext'
 import {
   RefreshCw,
   Copy,
@@ -25,6 +26,7 @@ import {
 
 function HomeContent() {
   const { openContextMenu, closeContextMenu, isOpen, anchor, copyToClipboard } = useContext(ContextMenuContext)
+  const { confirm } = useConfirm()
   const navigate = useNavigate()
   const location = useLocation()
 
@@ -203,18 +205,20 @@ function HomeContent() {
         icon: Trash2,
         danger: true,
         onClick: () => {
-          if (
-            window.confirm(
-              'Are you sure you want to reset workspace cache? This will clear local preferences and reload.'
-            )
-          ) {
-            localStorage.clear()
-            window.location.reload()
-          }
+          confirm({
+            title: 'RESET_WORKSPACE_CACHE',
+            message: 'Are you sure you want to reset workspace cache? This will clear local preferences and reload.',
+            confirmLabel: 'RESET_CACHE',
+            danger: true,
+            onConfirm: () => {
+              localStorage.clear()
+              window.location.reload()
+            },
+          })
         },
       },
     ], { anchor: isBottomRight ? 'bottom-right' : null })
-  }, [isOpen, closeContextMenu, openContextMenu, navigate, copyToClipboard])
+  }, [isOpen, closeContextMenu, openContextMenu, navigate, copyToClipboard, confirm])
 
   // Direct keyboard shortcut listener to open context menu:
   // - Alt + M (Universal, works on all laptops)

@@ -1,0 +1,136 @@
+.steed-loader-shell {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  box-sizing: border-box;
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+.steed-loader-fullscreen {
+  position: fixed;
+  inset: 0;
+  z-index: 2000;
+  min-height: 100vh;
+  background: var(--bg-color);
+  padding: 2rem;
+}
+
+.steed-loader-inline {
+  min-height: 260px;
+  height: 100%;
+  padding: 2rem 1rem;
+}
+
+.steed-loader-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 0.55rem;
+}
+
+.steed-stage {
+  position: relative;
+  width: 124px;
+  height: 108px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.steed-portal-ring {
+  position: absolute;
+  width: 96px;
+  height: 96px;
+  border-radius: 50%;
+  border: 1px dashed rgba(168, 85, 247, 0.42);
+  background: radial-gradient(circle, rgba(168, 85, 247, 0.16) 0%, transparent 72%);
+  animation: steedPortalPulse 2.6s ease-in-out infinite;
+}
+
+.steed-loader-streaks {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.steed-loader-streak {
+  position: absolute;
+  left: -20px;
+  height: 2px;
+  border-radius: 999px;
+  background: linear-gradient(90deg, transparent, rgba(168, 85, 247, 0.9), transparent);
+  animation: steedStreakDash 1.2s linear infinite;
+}
+
+.steed-loader-streak.s1 { top: 26%; width: 42px; animation-delay: 0s; }
+.steed-loader-streak.s2 { top: 52%; width: 58px; animation-delay: 0.4s; }
+.steed-loader-streak.s3 { top: 74%; width: 34px; animation-delay: 0.8s; }
+
+.steed-loader-mascot {
+  position: relative;
+  z-index: 1;
+  width: 76px;
+  height: 76px;
+  object-fit: contain;
+  filter: drop-shadow(0 8px 20px rgba(168, 85, 247, 0.42));
+  animation: steedLoaderGallop 1.6s ease-in-out infinite;
+}
+
+.steed-loader-brand {
+  font-size: 1.15rem;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  color: var(--text-main);
+}
+
+.steed-loader-accent {
+  color: var(--brand-color, #a855f7);
+}
+
+.steed-loader-status {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-family: 'Fira Code', monospace;
+  font-size: 0.78rem;
+  letter-spacing: 0.08em;
+  color: var(--text-muted);
+}
+
+.steed-loader-prompt {
+  color: var(--brand-color, #a855f7);
+  font-weight: 700;
+}
+
+.steed-loader-dots {
+  display: inline-block;
+  width: 1.5em;
+  text-align: left;
+  overflow: hidden;
+  animation: steedDots 1.4s steps(4, end) infinite;
+}
+
+@keyframes steedLoaderGallop {
+  0%, 100% { transform: translateY(0px) rotate(-2deg); }
+  50% { transform: translateY(-7px) rotate(3deg); }
+}
+
+@keyframes steedPortalPulse {
+  0%, 100% { transform: scale(0.95) rotate(0deg); opacity: 0.65; }
+  50% { transform: scale(1.06) rotate(180deg); opacity: 1; }
+}
+
+@keyframes steedStreakDash {
+  0% { transform: translateX(-20px); opacity: 0; }
+  25% { opacity: 0.9; }
+  100% { transform: translateX(135px); opacity: 0; }
+}
+
+@keyframes steedDots {
+  0% { width: 0ch; }
+  100% { width: 3ch; }
+}

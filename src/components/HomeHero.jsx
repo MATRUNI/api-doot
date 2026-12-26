@@ -4,6 +4,7 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { Terminal, Database, House, Box, Book, History, MessageSquareCodeIcon } from "lucide-react";
 import { UserContext } from '../context/UserContext';
 import { prismMotion, fadeFromLeft, fadeFromRight } from "../animations/Motion.js"
+import appIcon from '../assets/apidoot-icon.png';
 import '../style/HomeHero.css';
 
 function HomeHero() {
@@ -31,7 +32,10 @@ function HomeHero() {
 
         <div className="main-interaction">
           <motion.div className="hero-text-area" {...fadeFromLeft}>
-            <h1 className="huge-title">API<span className="dot">.</span>OS</h1>
+            <div className="hero-brand-row">
+              <img src={appIcon} alt="APIDoot" className="hero-brand-icon" />
+              <h1 className="huge-title">API<span className="dot">Doot</span></h1>
+            </div>
             <p className="tagline">DISPATCH DATA THROUGH THE VOID.</p>
           </motion.div>
 

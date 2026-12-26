@@ -78,6 +78,20 @@
   justify-content: center;
 }
 
+.hero-brand-row {
+  display: flex;
+  align-items: center;
+  gap: clamp(0.75rem, 2vw, 1.5rem);
+}
+
+.hero-brand-icon {
+  width: clamp(3.5rem, 9vw, 6.5rem);
+  height: clamp(3.5rem, 9vw, 6.5rem);
+  object-fit: contain;
+  flex-shrink: 0;
+  filter: drop-shadow(0 8px 24px rgba(168, 85, 247, 0.25));
+}
+
 .huge-title {
   font-size: clamp(5rem, 15vw, 12rem);
   font-weight: 900;

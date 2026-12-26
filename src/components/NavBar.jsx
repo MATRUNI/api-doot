@@ -5,7 +5,7 @@ import { useLocation, useNavigate } from 'react-router-dom';
 import ThemeToggle from './ThemeToogle';
 import { UserContext } from '../context/UserContext';
 import { Search, X, Database, Book, Terminal, History, LogIn, User,MessageSquareCodeIcon, Server } from 'lucide-react';
-import appIcon from '../assets/apidoot-icon.png';
+import SteedIcon from './SteedIcon';
 import { SocketContext } from '../context/SocketContext';
 import { ProxyContext } from '../context/ProxyContext';
 import { docsRegistry } from '../docs/index.js';
@@ -68,7 +68,7 @@ function NavBar() {
         animate="visible"
         {...appear}>
             <div className="nav-group" onClick={() => { navigate('/'); }}>
-                <span id="logo"><img src={appIcon} alt="APIDoot" className="brand-logo-icon" /> APIDoot<sub>v{(import.meta.env.VITE_VERSION)}</sub></span>
+                <span id="logo"><SteedIcon className="brand-logo-icon" /> APIDoot<sub>v{(import.meta.env.VITE_VERSION)}</sub></span>
             </div>
 
             <div className="nav-group main-links">

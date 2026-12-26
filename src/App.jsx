@@ -7,6 +7,7 @@ import Console from './components/Console'
 import FetchComponent from './components/FetchComponent'
 import HomeHero from './components/HomeHero'
 import Auth from './components/Auth'
+import NotFound from './components/NotFound'
 import { LibraryContext } from './context/LibraryContext'
 import { UserContext } from './context/UserContext'
 import { me } from './services/AuthCall'
@@ -29,6 +30,7 @@ const router=new createBrowserRouter([
     {
       path:'/',
       element:<Home/>,
+      errorElement:<NotFound />,
       children:[
         {
           path:'',
@@ -71,8 +73,16 @@ const router=new createBrowserRouter([
         {
           path:'/profile',
           element:<UserProfileManifest/>
+        },
+        {
+          path:'*',
+          element:<NotFound />
         }
       ]
+    },
+    {
+      path:'*',
+      element:<NotFound />
     }
   ]}
 ])
@@ -139,6 +149,33 @@ function AppContent() {
     }
     initAPIs()
   },[setAPIList,setUser])
+
+  useEffect(() => {
+    const vyom = typeof window !== 'undefined' ? window.vyom : null;
+    if (!vyom?.on) return;
+
+    const handleDeepLink = (payload) => {
+      const rawUrl = typeof payload === 'string' ? payload : payload?.url;
+      if (!rawUrl) return;
+      try {
+        const stripped = rawUrl.replace(/^[a-zA-Z][a-zA-Z0-9+.-]*:\/\//, '');
+        const qIdx = stripped.indexOf('?');
+        const hIdx = stripped.indexOf('#');
+        const cutIdx = qIdx >= 0 && hIdx >= 0 ? Math.min(qIdx, hIdx) : Math.max(qIdx, hIdx);
+        const pathPart = (cutIdx >= 0 ? stripped.slice(0, cutIdx) : stripped).replace(/^\/+/, '');
+        const suffix = cutIdx >= 0 ? stripped.slice(cutIdx) : '';
+        router.navigate(`/${pathPart}${suffix}`);
+      } catch {
+        // Ignore malformed deep links
+      }
+    };
+
+    const off = vyom.on('app:deep-link', handleDeepLink);
+    return () => {
+      if (typeof off === 'function') off();
+      else vyom.off?.('app:deep-link', handleDeepLink);
+    };
+  }, []);
 
   if(isBooting)
     return <StartBootLoader/>

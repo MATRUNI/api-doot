@@ -1,7 +1,7 @@
 import React, { useState, useContext, useEffect } from 'react';
 import '../style/auth.css';
 import AuthCall, { LoginCall, me, googleExchange } from '../services/AuthCall';
-import { useNavigate, useSearchParams } from 'react-router-dom';
+import { Navigate, useNavigate, useSearchParams } from 'react-router-dom';
 import { UserContext } from '../context/UserContext';
 import { sendOTP, verifyOTP } from '../services/otp';
 import AuthPipelineLoader from './AuthPipelineLoader';
@@ -28,7 +28,7 @@ function Auth() {
   });
 
   const [errors, setErrors] = useState({});
-  const { setUser } = useContext(UserContext);
+  const { user, setUser } = useContext(UserContext);
 
   // Real-time listener checking for a clean structural regex pass
   useEffect(() => {
@@ -40,10 +40,10 @@ function Auth() {
     }
   }, [formData.email]);
 
-  useEffect(() => {
-    const oauthToken = searchParams.get('oauth_token');
-    const oauthError = searchParams.get('error');
+  const oauthToken = searchParams.get('oauth_token');
+  const oauthError = searchParams.get('error');
 
+  useEffect(() => {
     if (oauthError) {
       setErrors({ system: 'GOOGLE_AUTH_FAILED' });
       setSearchParams({}, { replace: true });
@@ -51,7 +51,6 @@ function Auth() {
     }
 
     if (!oauthToken) {
-      setUser(null);
       return;
     }
 
@@ -74,10 +73,10 @@ function Auth() {
           return;
         }
         setErrors({ system: 'GOOGLE_AUTH_FAILED' });
-      } catch {
+      } catch (err) {
         if (!cancelled) {
           setSearchParams({}, { replace: true });
-          setErrors({ system: 'GOOGLE_AUTH_FAILED' });
+          setErrors({ system: err?.message || 'GOOGLE_AUTH_FAILED' });
         }
       } finally {
         if (!cancelled) setIsLoading(false);
@@ -85,10 +84,14 @@ function Auth() {
     };
 
     completeGoogleLogin();
-    return () => {
+    if (user && !oauthToken && !oauthError) {
+    return <Navigate to="/" replace />;
+  }
+
+  return () => {
       cancelled = true;
     };
-  }, []);
+  }, [oauthToken, oauthError]);
 
   const handleChange = (e) => {
     const { name, value } = e.target;
@@ -237,8 +240,21 @@ function Auth() {
   };
 
   const handleGoogleLogin = () => {
-    window.location.href = `${import.meta.env.VITE_BACKEND_URL || 'http://localhost:5000'}/api/auth/google`;
+    const backendUrl = import.meta.env.VITE_BACKEND_URL || 'http://localhost:5000';
+    const vyomShell = typeof window !== 'undefined' ? window.vyom?.shell : null;
+    if (vyomShell?.openExternal) {
+      const authUrl = `${backendUrl}/api/auth/google?redirect=${encodeURIComponent('apidoot://auth')}`;
+      vyomShell.openExternal(authUrl).catch(() => {
+        window.location.href = authUrl;
+      });
+      return;
+    }
+    window.location.href = `${backendUrl}/api/auth/google`;
   };
+
+  if (user && !oauthToken && !oauthError) {
+    return <Navigate to="/" replace />;
+  }
 
   return (
     <>
@@ -253,7 +269,7 @@ function Auth() {
           </div>
 
           <div className="auth-brand">
-            <h1>API<span>.</span>OS</h1>
+            <h1>API<span>Doot</span></h1>
             <p>
               {isLogin ? 'SESSION AUTHENTICATION REQUIRED' : 'REGISTER NEW OPERATOR'}
             </p>

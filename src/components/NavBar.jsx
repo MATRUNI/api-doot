@@ -23,7 +23,13 @@ function NavBar() {
     const isChatActive = location.pathname === '/chat';
     const { stopRing } = useContext(SocketContext);
 
-    const vyomWin = typeof window !== 'undefined' ? window.vyom?.window : null;
+    const vyomRawWin = typeof window !== 'undefined' ? window.vyom?.window : null;
+    const isMobileOS = typeof window !== 'undefined' && (
+        window.vyom?.platform === 'android' ||
+        window.vyom?.platform === 'ios' ||
+        /Android|iPhone|iPad|iPod/i.test(window.navigator?.userAgent || '')
+    );
+    const vyomWin = vyomRawWin && !isMobileOS ? vyomRawWin : null;
     const [isMaximized, setIsMaximized] = useState(false);
     const [isPinned, setIsPinned] = useState(false);
 

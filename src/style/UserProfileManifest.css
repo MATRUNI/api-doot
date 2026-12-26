@@ -1,5 +1,7 @@
 .dashboard-shell {
     min-height: 100vh;
+    width: 100%;
+    overflow-x: hidden;
     background-color: var(--bg-color);
     color: var(--text-main);
     font-family: 'Inter', sans-serif;
@@ -323,6 +325,7 @@
     text-overflow: ellipsis;
     white-space: nowrap;
     flex-grow: 1;
+    min-width: 0;
 }
 
 .console-stream-metrics {
@@ -369,4 +372,95 @@
 .console-empty-cta:hover {
     background: var(--brand-color);
     color: #fff;
+}
+
+@media (max-width: 768px) {
+    .profile-subnav-container {
+        flex-wrap: wrap;
+        padding: 80px 16px 0 16px;
+        gap: 12px;
+    }
+
+    .dashboard-content {
+        padding: 16px;
+        gap: 1.25rem;
+    }
+
+    .dashboard-hero.overview-hero {
+        height: auto;
+        min-height: 110px;
+        max-height: none;
+        padding: 24px 16px;
+        margin-bottom: 8px;
+    }
+
+    .overview-hero-title {
+        font-size: clamp(1.35rem, 6vw, 2rem);
+        word-break: break-word;
+    }
+
+    .console-stream-card {
+        padding: 16px;
+    }
+
+    .console-stream-toolbar {
+        flex-wrap: wrap;
+        gap: 10px;
+    }
+}
+
+@media (max-width: 600px) {
+    .profile-subnav-container {
+        padding: 76px 12px 0 12px;
+        gap: 10px;
+    }
+
+    .profile-subnav-tabs,
+    .profile-subnav-actions {
+        width: 100%;
+        justify-content: space-between;
+        flex-wrap: wrap;
+        gap: 8px;
+    }
+
+    .profile-subnav-tabs .btn {
+        flex: 1 1 0;
+        justify-content: center;
+    }
+
+    .profile-operator-badge {
+        max-width: 58%;
+    }
+
+    .profile-operator-badge span {
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+    }
+
+    .dashboard-content {
+        padding: 12px;
+        gap: 1rem;
+    }
+
+    .console-stream-card {
+        padding: 12px;
+    }
+
+    .console-stream-actions {
+        width: 100%;
+        justify-content: flex-end;
+        flex-wrap: wrap;
+    }
+
+    .console-stream-row {
+        flex-wrap: wrap;
+        padding: 10px 12px;
+        gap: 6px 12px;
+    }
+
+    .console-stream-url {
+        flex: 1 1 100%;
+        order: 3;
+    }
 }

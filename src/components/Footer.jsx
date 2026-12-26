@@ -19,7 +19,6 @@ import {
 } from 'react-icons/tb';
 import '../style/Footer.css';
 import { SocketContext } from '../context/SocketContext';
-import { ProxyContext } from '../context/ProxyContext';
 import { fadeFooter, fadeFromLeft, fadeFromRight } from '../animations/Motion';
 import { motion } from 'framer-motion';
 
@@ -65,7 +64,6 @@ export default function SystemFooter() {
   const navigate = useNavigate();
 
   const { isConnected, latency } = useContext(SocketContext);
-  const { isProxyRunning, setIsProxyModalOpen } = useContext(ProxyContext);
 
   // State to hold dynamic environment details
   const [envInfo, setEnvInfo] = useState({
@@ -169,7 +167,7 @@ export default function SystemFooter() {
           title="Return to Hub"
         >
           <House size={15}/>
-          API.OS
+          API-Doot
         </button>
 
         <div className="prism-divider" aria-hidden="true" />
@@ -220,19 +218,19 @@ export default function SystemFooter() {
           <span>© {new Date().getFullYear()}</span>
         </div>
 
-        <button
-          type="button" 
-          onClick={() => setIsProxyModalOpen(true)}
+        <a
+          href="https://github.com/MATRUNI/sankram"
+          target="_blank"
+          rel="noopener noreferrer"
           className="prism-matruni-btn prism-sankram-btn"
-          title={isProxyRunning ? "Sankram C Proxy: Active — Click to inspect" : "Sankram C Proxy: Offline — Click to setup"}
+          title="Powered by Sankram"
         >
           <span className="prism-btn-bg" aria-hidden="true" />
           <span className="prism-content-span">
             <Zap size={15} className="prism-sankram-icon" />
             <span>Powered by <strong>Sankram</strong></span>
-            <span className={`prism-sankram-dot ${isProxyRunning ? 'online' : 'offline'}`} />
           </span>
-        </button>
+        </a>
 
         <a 
           href="https://github.com/MATRUNI" 

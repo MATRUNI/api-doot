@@ -1,6 +1,7 @@
 import { useContext, useState, useEffect } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
-import { ExternalLink, Globe, Languages, House, Zap } from 'lucide-react';
+import { ExternalLink, Globe, Languages, Zap } from 'lucide-react';
+import appIcon from '../assets/apidoot-icon.png';
 import { 
   TbBrandChrome, 
   TbBrandFirefox, 
@@ -166,8 +167,8 @@ export default function SystemFooter() {
           onClick={() => navigate('/')} 
           title="Return to Hub"
         >
-          <House size={15}/>
-          API-Doot
+          <img src={appIcon} alt="APIDoot" style={{ width: 16, height: 16, objectFit: 'contain' }} />
+          APIDoot
         </button>
 
         <div className="prism-divider" aria-hidden="true" />

@@ -389,6 +389,24 @@ const ResponseViewer = forwardRef((props, ref) => {
                         </div>
 
                         <div className="response-meta">
+                            {response.executionRoute && (
+                                <span
+                                    className={`route-badge route-${response.executionRoute}`}
+                                    title={
+                                        response.executionRoute === 'vyom-native'
+                                            ? 'Executed via Vyom native HTTP (zero-CORS)'
+                                            : response.executionRoute === 'proxy'
+                                            ? 'Executed via Sankram C local proxy'
+                                            : 'Executed via browser fetch()'
+                                    }
+                                >
+                                    {response.executionRoute === 'vyom-native'
+                                        ? 'VYOM_NATIVE'
+                                        : response.executionRoute === 'proxy'
+                                        ? 'SANKRAM_PROXY'
+                                        : 'WEB_FETCH'}
+                                </span>
+                            )}
                             <span className={`status-badge status-${getStatusClass(response.status)}`}>
                                 {`${getStatusText(response.status)} ${response.status || ""}`}
                             </span>

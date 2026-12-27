@@ -44,7 +44,11 @@ function ResponsePreview({ data, type, category }) {
     }
 
     if (type === "HTML") {
-        return <iframe title="HTML Preview" srcDoc={data} className="preview-iframe" />;
+        return (
+            <div className="preview-container iframe-preview-wrapper">
+                <iframe title="HTML Preview" srcDoc={data} className="preview-iframe" />
+            </div>
+        );
     }
 
     if (type === "CSV") {
@@ -87,7 +91,9 @@ function ResponsePreview({ data, type, category }) {
 
         case "DOCUMENT":
             return url ? (
-                <iframe title="Document Preview" src={url} className="preview-iframe" />
+                <div className="preview-container iframe-preview-wrapper">
+                    <iframe title="Document Preview" src={url} className="preview-iframe" />
+                </div>
             ) : null;
 
         case "AUDIO":

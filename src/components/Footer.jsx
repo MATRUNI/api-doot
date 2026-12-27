@@ -129,6 +129,14 @@ export default function SystemFooter() {
         os = 'LINUX';
       }
 
+      if (typeof window !== 'undefined' && typeof window.vyom?.os?.info === 'function') {
+        window.vyom.os.info().then((info) => {
+          if (info?.platform) {
+            setEnvInfo(prev => ({ ...prev, os: info.platform.toUpperCase() }));
+          }
+        }).catch(() => {});
+      }
+
       let timezone = 'UTC';
       try {
         timezone = Intl.DateTimeFormat().resolvedOptions().timeZone?.toUpperCase() || 'UTC';

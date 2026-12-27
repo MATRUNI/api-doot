@@ -4,6 +4,7 @@ import APIMask from "../utils/APIMask";
 import { customFetch } from "./customFetch";
 import { prepareRequest } from "../utils/requestUtils";
 import { calculateLatencyWaterfall } from "../utils/networkTiming";
+import { hasVyomHttp, vyomFetch } from "../utils/vyomHttp";
 
 /**
  * Executes an HTTP request with intelligent auto-routing:
@@ -46,7 +47,20 @@ export async function callAPI(url, method, request, isProxyEnable) {
         const startTime = performance.now();
         let res;
         let usedProxy = false;
+        let executionRoute = 'browser';
         let executedUrl = targetUrl;
+        const canUseVyomHttp = hasVyomHttp() && !isMasked;
+
+        const runDirectOrNative = async () => {
+            if (canUseVyomHttp) {
+                executionRoute = 'vyom-native';
+                return vyomFetch(targetUrl, options);
+            }
+            executionRoute = 'browser';
+            return isMasked
+                ? customFetch(targetUrl, options)
+                : fetch(targetUrl, options);
+        };
 
         if (shouldUseProxy) {
             const proxyPort = window.__proxy_port || 17777;
@@ -59,24 +73,20 @@ export async function callAPI(url, method, request, isProxyEnable) {
             try {
                 res = await fetch(proxyUrl, proxyOptions);
                 usedProxy = true;
+                executionRoute = 'proxy';
                 executedUrl = proxyUrl;
                 window.__isProxyRunning = true;
             } catch (proxyError) {
-                // Proxy unreachable (connection refused, daemon stopped) -> Fall back to browser direct fetch
-                console.warn(`[Proxy Fallback] Sankram C proxy at 127.0.0.1:${proxyPort} unavailable (${proxyError.message}). Routing via browser fetch.`);
+                // Proxy unreachable (connection refused, daemon stopped) -> Fall back to Vyom native HTTP or browser fetch
+                console.warn(`[Proxy Fallback] Sankram C proxy at 127.0.0.1:${proxyPort} unavailable (${proxyError.message}). Falling back.`);
                 window.__isProxyRunning = false;
                 
-                res = isMasked
-                    ? await customFetch(targetUrl, options)
-                    : await fetch(targetUrl, options);
+                res = await runDirectOrNative();
                 usedProxy = false;
                 executedUrl = targetUrl;
             }
         } else {
-            // Direct browser fetch
-            res = isMasked
-                ? await customFetch(targetUrl, options)
-                : await fetch(targetUrl, options);
+            res = await runDirectOrNative();
             usedProxy = false;
             executedUrl = targetUrl;
         }
@@ -89,7 +99,9 @@ export async function callAPI(url, method, request, isProxyEnable) {
         const { length, data, rawData, type, category } = await handlerFunction(resClone);
         
         const endTime = performance.now();
-        const timeTaken = Math.round(endTime - startTime);
+        const timeTaken = typeof res.vyomDurationMs === 'number'
+            ? Math.round(res.vyomDurationMs)
+            : Math.round(endTime - startTime);
 
         const headersObj = Object.fromEntries(res.headers.entries());
         const timing = calculateLatencyWaterfall({
@@ -112,7 +124,7 @@ export async function callAPI(url, method, request, isProxyEnable) {
             type,
             category,
             proxyUsed: usedProxy,
-            executionRoute: usedProxy ? 'proxy' : 'browser'
+            executionRoute
         };
     } catch (error) {
         console.error("FETCH FAILED", error);

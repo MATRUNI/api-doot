@@ -24,11 +24,26 @@ function NavBar() {
     const { stopRing } = useContext(SocketContext);
 
     const vyomRawWin = typeof window !== 'undefined' ? window.vyom?.window : null;
-    const isMobileOS = typeof window !== 'undefined' && (
-        window.vyom?.platform === 'android' ||
-        window.vyom?.platform === 'ios' ||
-        /Android|iPhone|iPad|iPod/i.test(window.navigator?.userAgent || '')
-    );
+    const [isMobileOS, setIsMobileOS] = useState(() => (
+        typeof window !== 'undefined' && (
+            window.vyom?.platform === 'android' ||
+            window.vyom?.platform === 'ios' ||
+            /Android|iPhone|iPad|iPod/i.test(window.navigator?.userAgent || '')
+        )
+    ));
+
+    useEffect(() => {
+        const osInfoFn = typeof window !== 'undefined' ? window.vyom?.os?.info : null;
+        if (!osInfoFn) return;
+        let cancelled = false;
+        osInfoFn().then((info) => {
+            if (!cancelled && info?.platform) {
+                setIsMobileOS(info.platform === 'android' || info.platform === 'ios');
+            }
+        }).catch(() => {});
+        return () => { cancelled = true; };
+    }, []);
+
     const vyomWin = vyomRawWin && !isMobileOS ? vyomRawWin : null;
     const [isMaximized, setIsMaximized] = useState(false);
     const [isPinned, setIsPinned] = useState(false);

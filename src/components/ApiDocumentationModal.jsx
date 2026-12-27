@@ -1,7 +1,8 @@
-import React, { useContext, useEffect, useState } from 'react'; // Added useEffect
+import React, { useContext, useEffect, useState } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import { LibraryContext } from '../context/LibraryContext';
 import ApiDocumentation from './ApiDocumentation';
+import SteedLoader from './SteedLoader';
 import { X } from 'lucide-react';
 import '../style/ApiDocumentationModal.css';
 import callConfigAPI from '../services/callConfig';
@@ -11,9 +12,11 @@ export default function ApiDocumentationModal() {
   const { id } = useParams();
   const navigate = useNavigate();
   const { APIList } = useContext(LibraryContext);
-  const [ configData, setConfigData ] = useState(null)
+  const { configAPI, setConfigAPI } = useContext(ConfigApiContext);
+  const [configData, setConfigData] = useState(() => (configAPI.has(id) ? configAPI.get(id) : null));
+  const [loading, setLoading] = useState(() => !configAPI.has(id));
+  const [error, setError] = useState(null);
   const targetApi = APIList?.find((api) => api._id === id);
-  const {configAPI, setConfigAPI} = useContext(ConfigApiContext)
 
   const handleClose = () => {
     navigate('/fetch');
@@ -21,34 +24,47 @@ export default function ApiDocumentationModal() {
 
   useEffect(() => {
     document.body.classList.add('no-scroll');
-    async function getAPIConfig() 
-    {
-      if(configAPI.has(id))
-      {
-        setConfigData(configAPI.get(id))
+    const onKeyDown = (e) => {
+      if (e.key === 'Escape') handleClose();
+    };
+    window.addEventListener('keydown', onKeyDown);
+
+    let cancelled = false;
+    async function getAPIConfig() {
+      if (configAPI.has(id)) {
+        setConfigData(configAPI.get(id));
+        setLoading(false);
         return;
       }
-      
-      try 
-      {
-        let data = await callConfigAPI(id)
-        setConfigData(data)
-        setConfigAPI(prev=>{
+
+      setLoading(true);
+      setError(null);
+      try {
+        const data = await callConfigAPI(id);
+        if (cancelled) return;
+        setConfigData(data);
+        setConfigAPI((prev) => {
           const updated = new Map(prev);
           updated.set(id, data);
           return updated;
-        })
-      } 
-      catch (error) 
-      {
-        console.error("Failed to load config:", error)  
+        });
+      } catch (err) {
+        console.error("Failed to load config:", err);
+        if (!cancelled) {
+          setError(err?.message || "FAILED_TO_LOAD_API_SPEC");
+        }
+      } finally {
+        if (!cancelled) setLoading(false);
       }
     }
-    getAPIConfig()
+    getAPIConfig();
+
     return () => {
+      cancelled = true;
+      window.removeEventListener('keydown', onKeyDown);
       document.body.classList.remove('no-scroll');
     };
-  }, []);
+  }, [id]);
 
   if (!targetApi) return null;
 
@@ -71,8 +87,18 @@ export default function ApiDocumentationModal() {
             <X size={16} />
             <span>ESC</span>
           </button>
-          
-          <ApiDocumentation apiConfig={configData} onClose={handleClose} />
+
+          {loading ? (
+            <div className="modal-loader-stage">
+              <SteedLoader statusText="LOADING_API_SPEC" />
+            </div>
+          ) : error || !configData ? (
+            <div className="modal-loader-stage" style={{ fontFamily: 'monospace', color: 'var(--text-muted)' }}>
+              {error || "FAILED_TO_LOAD_API_SPEC"}
+            </div>
+          ) : (
+            <ApiDocumentation apiConfig={configData} onClose={handleClose} />
+          )}
         </div>
       </div>
     </div>

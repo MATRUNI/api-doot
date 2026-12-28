@@ -1,15 +1,9 @@
 .workbench-container {
-  display: flex;
-  width: 100%;
   min-height: 90dvh;
   height: auto;
-  background-color: var(--bg-color);
-  color: var(--text-main);
 }
 /* === MODERN GLASSMORPHIC TABS BAR === */
 .tabs-wrapper {
-  display: flex;
-  align-items: center;
   justify-content: end;
   background: color-mix(in srgb, var(--card-bg) 75%, transparent);
   backdrop-filter: blur(12px);
@@ -17,10 +11,7 @@
   border-bottom: 1px solid var(--border-color);
   padding: 6px 12px;
   gap: 6px;
-  overflow-x: auto;
-  width: 100%;
   box-sizing: border-box;
-  position: relative;
   z-index: 10;
 }
 
@@ -34,25 +25,17 @@
 
 /* === GLASS TAB ITEM === */
 .tab-item {
-  display: flex;
-  align-items: center;
-  gap: 8px;
   padding: 8px 14px;
   background: color-mix(in srgb, var(--card-bg) 40%, transparent);
   border: 1px solid var(--border-color);
   color: var(--text-muted);
   font-size: 0.8rem;
   font-weight: 500;
-  cursor: pointer;
   border-radius: 8px;
   transition: background 0.25s cubic-bezier(0.4, 0, 0.2, 1);
-  -webkit-user-select: none;
-  user-select: none;
   white-space: nowrap;
   -webkit-backdrop-filter: blur(8px);
   backdrop-filter: blur(8px);
-  position: relative;
-  overflow: hidden;
 }
 
 .tab-item::before {
@@ -84,24 +67,6 @@
   background: var(--brand-color);
 }
 
-/* === METHOD BADGES INSIDE TAB === */
-.tab-method-pill {
-  font-size: 0.65rem;
-  font-weight: 700;
-  padding: 2px 5px;
-  border-radius: 4px;
-  letter-spacing: 0.03em;
-  text-transform: uppercase;
-}
-
-.tab-method-GET { background-color: rgba(97, 175, 254, 0.2); color: #61affe; }
-.tab-method-POST { background-color: rgba(73, 204, 144, 0.2); color: var(--brand-green); }
-.tab-method-PUT { background-color: rgba(252, 161, 48, 0.2); color: #fca130; }
-.tab-method-DELETE { background-color: rgba(249, 62, 62, 0.2); color: #f93e3e; }
-.tab-method-PATCH { background-color: rgba(155, 89, 182, 0.2); color: #9b59b6; }
-.tab-method-HEAD { background-color: rgba(236, 72, 153, 0.2); color: #ec4899; }
-.tab-method-OPTIONS { background-color: rgba(3, 49, 255, 0.2); color: #0331ff; }
-
 .tab-item:focus-visible {
   outline: 2px solid var(--brand-color);
   outline-offset: 1px;
@@ -110,10 +75,6 @@
 /* === TAB LABEL & PATH === */
 .tab-label-text {
   max-width: 120px;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-  font-family: 'Fira Code', monospace;
   font-size: 0.75rem;
 }
 
@@ -122,10 +83,6 @@
   background: transparent;
   border: none;
   color: var(--text-muted);
-  cursor: pointer;
-  display: flex;
-  align-items: center;
-  justify-content: center;
   padding: 3px;
   border-radius: 50%;
   transition: all 0.2s ease;
@@ -147,10 +104,6 @@
   background: color-mix(in srgb, var(--card-bg) 60%, transparent);
   border: 1px dashed var(--border-color);
   color: var(--text-muted);
-  cursor: pointer;
-  display: flex;
-  align-items: center;
-  justify-content: center;
   padding: 8px 12px;
   border-radius: 8px;
   margin-right: 4px;
@@ -369,28 +322,6 @@
 .method-selector .custom-dropdown-item.method-opt-OPTIONS.active {
   background-color: rgba(3, 49, 255, 0.2) !important;
   color: #0331ff !important;
-}
-
-.method-dropdown {
-  border: none;
-  padding: 10px 15px;
-  font-weight: bold;
-  outline: none;
-  cursor: pointer;
-}
-
-.method-GET { background-color: rgba(97, 175, 254, 0.15); color: #61affe; }
-.method-POST { background-color: rgba(73, 204, 144, 0.15); color: var(--brand-green); }
-.method-PUT { background-color: rgba(252, 161, 48, 0.15); color: #fca130; }
-.method-DELETE { background-color: rgba(249, 62, 62, 0.15); color: #f93e3e; }
-.method-PATCH { background-color: rgba(155, 89, 182, 0.15); color: #9b59b6; }
-.method-HEAD { background-color: rgba(236, 72, 153, 0.15); color: #ec4899; }
-.method-OPTIONS { background-color: rgba(3, 49, 255, 0.15); color: #0331ff; }
-
-.method-dropdown option {
-  background-color: var(--card-bg); 
-  color: var(--text-main); 
-  font-weight: normal;
 }
 
 .url-input {

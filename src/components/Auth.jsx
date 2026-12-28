@@ -261,25 +261,35 @@ function Auth() {
     {isLoading ? (
       <AuthPipelineLoader mode={isLogin ? "sign in" : "sign up"}/>
     ) : (
-      <div className="auth-shell">
-        <div className="auth-panel">
-          <div className="auth-topbar">
-            <span className="auth-status">● SECURE_NODE</span>
-            <span className="auth-build">AUTH_MODULE_V1</span>
+      <div className="auth-shell t-bg u-flex u-justify-center u-items-center u-relative u-overflow-hidden u-p-4">
+        <div className="auth-panel p-card u-w-full u-relative">
+          <div className="u-flex u-justify-between u-mono u-text-xs" style={{ marginBottom: 30, letterSpacing: '1px' }}>
+            <span className="auth-status t-green u-bold">● SECURE_NODE</span>
+            <span className="u-muted">AUTH_MODULE_V1</span>
           </div>
 
           <div className="auth-brand">
-            <h1>API<span>Doot</span></h1>
-            <p>
+            <h1>API<span className="t-brand">Doot</span></h1>
+            <p className="u-muted u-mono u-text-xs" style={{ marginTop: 8, marginBottom: 30, letterSpacing: '2px' }}>
               {isLogin ? 'SESSION AUTHENTICATION REQUIRED' : 'REGISTER NEW OPERATOR'}
             </p>
           </div>
 
-          <div className="auth-switch">
-            <button className={isLogin ? 'active' : ''} onClick={() => toggleAuthMode(true)}>
+          <div className="p-panel u-flex u-gap-1" style={{ padding: 4, marginBottom: 24 }}>
+            <button
+              type="button"
+              className={`p-btn u-flex-1 u-justify-center u-bold ${isLogin ? 'c-brand' : 'p-btn-ghost'}`}
+              style={{ padding: '10px 12px' }}
+              onClick={() => toggleAuthMode(true)}
+            >
               SIGN IN
             </button>
-            <button className={!isLogin ? 'active' : ''} onClick={() => toggleAuthMode(false)}>
+            <button
+              type="button"
+              className={`p-btn u-flex-1 u-justify-center u-bold ${!isLogin ? 'c-brand' : 'p-btn-ghost'}`}
+              style={{ padding: '10px 12px' }}
+              onClick={() => toggleAuthMode(false)}
+            >
               SIGN UP
             </button>
           </div>
@@ -287,28 +297,29 @@ function Auth() {
           {/* GOOGLE OAUTH ACTION TRIGGER */}
           <button 
             type="button" 
-            className="google-auth-btn"
+            className="p-btn u-w-full u-justify-center u-mono u-text-xs u-bold"
+            style={{ padding: '12px 14px', marginBottom: 20, letterSpacing: '1px' }}
             onClick={handleGoogleLogin}
           >
             <FcGoogle size={18} />
             <span>GOOGLE</span>
           </button>
 
-          <div className="auth-divider">
+          <div className="auth-divider u-flex u-items-center u-center u-mono u-muted">
             <span>OR_STANDARD_PROTOCOL</span>
           </div>
 
-          <form onSubmit={handleSubmit} key={animKey} className="auth-form">
+          <form onSubmit={handleSubmit} key={animKey} className="u-flex u-flex-col u-gap-4">
             
             {/* USERNAME FIELD (Sign Up Only) */}
             {!isLogin && (
-              <div className="auth-field slide-in">
-                <div className="label-row">
-                  <label>OPERATOR_ID</label>
-                  {errors.username && <span className="error-tag">{errors.username}</span>}
+              <div className="u-flex u-flex-col u-gap-2 slide-in">
+                <div className="u-flex u-justify-between u-items-center">
+                  <label className="p-label">OPERATOR_ID</label>
+                  {errors.username && <span className="p-pill p-pill-sm c-err error-pulse">{errors.username}</span>}
                 </div>
                 <input
-                  className={errors.username ? 'input-error' : ''}
+                  className={`p-input ${errors.username ? 'input-error' : ''}`}
                   type="text"
                   name="username"
                   placeholder="ghost_protocol"
@@ -320,16 +331,16 @@ function Auth() {
             )}
 
             {/* EMAIL FIELD */}
-            <div className="auth-field slide-in">
-              <div className="label-row">
-                <label>EMAIL_ADDRESS</label>
-                {errors.email && <span className="error-tag">{errors.email}</span>}
-                {!isLogin && isEmailVerified && <span className="success-tag">VERIFIED</span>}
+            <div className="u-flex u-flex-col u-gap-2 slide-in">
+              <div className="u-flex u-justify-between u-items-center">
+                <label className="p-label">EMAIL_ADDRESS</label>
+                {errors.email && <span className="p-pill p-pill-sm c-err error-pulse">{errors.email}</span>}
+                {!isLogin && isEmailVerified && <span className="p-pill p-pill-sm c-ok">VERIFIED</span>}
                 
                 {!isLogin && isEmailValidFormat && !otpSent && !isEmailVerified && (
                   <button 
                     type="button" 
-                    className="inline-verify-trigger"
+                    className="inline-verify-trigger u-mono u-bold t-brand u-pointer"
                     onClick={handleRequestOTP}
                     disabled={isLoading}
                   >
@@ -338,7 +349,7 @@ function Auth() {
                 )}
               </div>
               <input
-                className={errors.email ? 'input-error' : ''}
+                className={`p-input ${errors.email ? 'input-error' : ''}`}
                 type="email"
                 name="email"
                 placeholder="operator@node.net"
@@ -351,14 +362,15 @@ function Auth() {
 
             {/* OTP CHALLENGE INPUT LAYER */}
             {!isLogin && otpSent && !isEmailVerified && (
-              <div className="auth-field challenge-reveal">
-                <div className="label-row">
-                  <label>OTP_SECURITY_CHALLENGE</label>
-                  {errors.otp && <span className="error-tag">{errors.otp}</span>}
+              <div className="u-flex u-flex-col u-gap-2 challenge-reveal">
+                <div className="u-flex u-justify-between u-items-center">
+                  <label className="p-label">OTP_SECURITY_CHALLENGE</label>
+                  {errors.otp && <span className="p-pill p-pill-sm c-err error-pulse">{errors.otp}</span>}
                 </div>
-                <div className="otp-input-group">
+                <div className="u-flex u-gap-2 u-w-full">
                   <input
-                    className={errors.otp ? 'input-error' : ''}
+                    className={`p-input u-flex-1 u-mono u-bold u-center ${errors.otp ? 'input-error' : ''}`}
+                    style={{ letterSpacing: '4px' }}
                     type="text"
                     maxLength="6"
                     placeholder="######"
@@ -369,7 +381,7 @@ function Auth() {
                   <button 
                     type="button" 
                     onClick={handleVerifyOTP} 
-                    className="auth-verify-action-btn"
+                    className="p-btn c-brand u-mono u-text-xs u-bold"
                     disabled={isLoading}
                   >
                     {isLoading ? "VERIFYING..." : "CONFIRM"}
@@ -380,14 +392,15 @@ function Auth() {
 
             {/* PASSWORD FIELD */}
             {(isLogin || isEmailVerified) && (
-              <div className="auth-field slide-in credential-reveal">
-                <div className="label-row">
-                  <label>ACCESS_KEY</label>
-                  {errors.password && <span className="error-tag">{errors.password}</span>}
+              <div className="u-flex u-flex-col u-gap-2 slide-in credential-reveal">
+                <div className="u-flex u-justify-between u-items-center">
+                  <label className="p-label">ACCESS_KEY</label>
+                  {errors.password && <span className="p-pill p-pill-sm c-err error-pulse">{errors.password}</span>}
                 </div>
-                <div className="password-input-wrapper">
+                <div className="u-relative u-flex u-items-center">
                   <input
-                    className={errors.password ? 'input-error' : ''}
+                    className={`p-input u-w-full ${errors.password ? 'input-error' : ''}`}
+                    style={{ paddingRight: 65 }}
                     type={showPassword ? 'text' : 'password'}
                     name="password"
                     placeholder="••••••••••"
@@ -397,7 +410,7 @@ function Auth() {
                   <button
                     type="button"
                     onClick={() => setShowPassword(prev => !prev)}
-                    className="toggle-password-btn"
+                    className="toggle-password-btn p-btn p-btn-sm"
                   >
                     {showPassword ? "HIDE" : "SHOW"}
                   </button>
@@ -405,11 +418,15 @@ function Auth() {
               </div>
             )}
 
-            {errors.system && <div className="system-error-log">{errors.system}</div>}
+            {errors.system && <div className="p-alert c-err u-justify-center">{errors.system}</div>}
 
             {/* SUBMIT BUTTON */}
             {(isLogin || isEmailVerified) && (
-              <button className="auth-submit slide-in" disabled={isLoading}>
+              <button
+                className="p-btn p-btn-primary u-w-full u-justify-center u-mono u-bold slide-in"
+                style={{ padding: 14, marginTop: 10, letterSpacing: '1px' }}
+                disabled={isLoading}
+              >
                 {isLoading ? 'ENCRYPTING...' : isLogin ? 'ESTABLISH_SESSION' : 'REGISTER_OPERATOR'}
               </button>
             )}

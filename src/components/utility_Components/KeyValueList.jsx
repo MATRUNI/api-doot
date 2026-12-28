@@ -223,13 +223,25 @@ export default function KeyValueList ({items=[],onChange, editable = true, showA
     };
 
   return (
-    <div className="kv-container" onContextMenu={handleContainerContextMenu}>
-      {editable && showAddBtn &&
+    <div className={`kv-container ${!editable ? 'u-p-3' : ''}`} onContextMenu={handleContainerContextMenu}>
+      {editable && showAddBtn ? (
         <div className="pane-header">
             <span className="label">{label}</span>
             <button className="add-row-btn" onClick={addItem}><PlusSquare size={15}/>{addLable}</button>
         </div>
-      }
+      ) : !editable && items.length > 0 ? (
+        <div className="pane-header">
+            <span className="label">{label}</span>
+            <button
+              type="button"
+              className="p-btn p-btn-sm"
+              onClick={copyAllAsText}
+              title="Copy all as Key: Value pairs"
+            >
+              <Copy size={13} /> Copy All
+            </button>
+        </div>
+      ) : null}
 
       <div className="kv-table">
         {items.length>0 ? (
@@ -268,11 +280,11 @@ export default function KeyValueList ({items=[],onChange, editable = true, showA
                       </>) : (
                         <>
                         <div className="kv-read-cell">
-                          <span className="header-key" title={item.key}>{item.key}</span>
+                          <span className="header-key t-brand u-mono u-text-xs u-semibold" title={item.key}>{item.key}</span>
                           <button className="kv-copy-icon" onClick={() => copyToClipboard(item.key, `Copied key "${item.key}"!`)} title="Copy Key"><Copy size={10}/></button>
                         </div>
                         <div className="kv-read-cell">
-                          <span className="header-val" title={item.value}>{item.value}</span>
+                          <span className="header-val t-green u-mono u-text-xs" title={item.value}>{item.value}</span>
                           <button className="kv-copy-icon" onClick={() => copyToClipboard(item.value, "Copied value!")} title="Copy Value"><Copy size={10}/></button>
                         </div>
                         <div className="kv-read-action">

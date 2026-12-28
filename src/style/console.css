@@ -1,95 +1,15 @@
 .console-container {
-  /* max-width: 1100px; */
-}
-
-.top-section {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  flex-wrap: wrap;
-  margin-bottom: 8px;
-}
-
-.storage-pill {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  background: rgba(168, 85, 247, 0.08);
-  border: 1px solid rgba(168, 85, 247, 0.25);
-  color: var(--text-main);
-  font-family: 'Fira Code', monospace;
-  font-size: 0.75rem;
-  padding: 4px 10px;
-  border-radius: 9999px;
-  letter-spacing: 0.5px;
-  box-shadow: 0 0 10px rgba(168, 85, 247, 0.08);
-}
-
-.storage-pill .storage-icon {
-  color: var(--brand-color, #a855f7);
-}
-
-.storage-pill .storage-size {
-  color: var(--brand-color, #a855f7);
-  font-weight: 600;
-}
-
-.storage-pill .storage-count {
-  color: var(--text-muted, #8b949e);
-  margin-left: 2px;
-}
-
-.console-toolbar {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  margin-bottom: 20px;
-}
-
-.purge-btn {
-  border-color: #f85149;
-  color: #f85149;
-}
-
-.purge-btn:hover:not(:disabled) {
-  background: #f85149;
-  color: var(--bg-color); 
-  box-shadow: 0 0 15px rgba(248, 81, 73, 0.4);
+  max-width: none;
+  width: 100%;
+  padding: 24px 16px;
+  box-sizing: border-box;
 }
 
 .console-window {
   height: auto;
   min-height: 450px;
   max-height: 650px;
-  background-color: var(--terminal-input); 
-}
-
-.terminal-empty {
-  padding: 60px 20px;
-  font-family: 'Fira Code', monospace;
-  color: var(--text-muted); 
-}
-
-.console-log-list {
-  display: flex;
-  flex-direction: column;
-}
-
-.format-btn.active {
-    background: rgba(74, 87, 76, 0.15);
-    color: var(--brand-color); 
-    border-color: rgba(63, 185, 80, 0.3);
-}
-.format-btn.active.active-success {
-    background: rgba(63, 185, 80, 0.15);
-    color: var(--brand-green); 
-    border-color: rgba(63, 185, 80, 0.3);
-}
-
-.format-btn.active.active-error {
-    background: rgba(248, 81, 73, 0.15);
-    color: #f85149;
-    border-color: rgba(248, 81, 73, 0.3);
+  background-color: var(--terminal-input);
 }
 
 .console-log-row {
@@ -115,91 +35,14 @@
   border-left: 3px solid var(--brand-color);
 }
 
-.log-time-badge {
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-  color: #38bdf8;
-  background: rgba(56, 189, 248, 0.08);
-  border: 1px solid rgba(56, 189, 248, 0.25);
-  padding: 2px 7px;
-  border-radius: 4px;
-  font-size: 0.72rem;
-  font-weight: 500;
-  white-space: nowrap;
-  transition: all 0.15s ease;
-}
-
-.log-time-badge:hover {
-  background: rgba(56, 189, 248, 0.18);
-  border-color: #38bdf8;
-  color: #7dd3fc;
-}
-
-.log-meta {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-}
-
-.log-time {
-  font-size: 0.75rem;
-  color: var(--text-muted);
-}
-
 .log-method-badge {
   padding: 2px 8px !important;
   font-size: 0.7rem !important;
   border-radius: 4px !important;
 }
 
-.log-url-zone {
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-  overflow: hidden;
-  padding-right: 15px;
-}
-
-.log-badges {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-}
-
-.category-badge {
-  background: rgba(168, 85, 247, 0.15);
-  color: var(--brand-color);
-  border: 1px solid rgba(168, 85, 247, 0.3);
-  padding: 1px 6px;
-  border-radius: 4px;
-  font-size: 0.65rem;
-  font-weight: 600;
-  text-transform: uppercase;
-}
-
-.log-url {
-  color: var(--text-main); 
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-
 .console-log-row:hover .log-url {
-  color: var(--brand-color); 
-}
-
-.log-metrics {
-  display: flex;
-  justify-content: flex-end;
-  align-items: center;
-  gap: 20px;
-}
-
-.log-size {
-  color: var(--text-muted);
-  font-size: 0.75rem;
-  white-space: nowrap;
+  color: var(--brand-color);
 }
 
 .log-status {
@@ -210,6 +53,10 @@
 }
 
 @media (max-width: 1220px) {
+  .console-container {
+    padding: 16px 10px;
+  }
+
   .console-log-row {
     display: flex;
     flex-direction: column;
@@ -217,10 +64,8 @@
     gap: 10px;
     padding: 16px;
   }
-  
+
   .log-meta {
-    display: flex;
-    align-items: center; 
     justify-content: flex-start;
     gap: 10px;
     width: 100%;
@@ -235,7 +80,6 @@
 
   .log-time {
     flex-shrink: 0;
-    color: var(--text-muted);
   }
 
   .log-url {
@@ -243,17 +87,16 @@
     white-space: normal;
     overflow: visible;
     word-break: break-all;
-    padding-right: 0;
     margin-top: 2px;
     width: 100%;
   }
 
   .log-metrics {
-    display: flex;
     gap: 1rem;
     border-top: 1px dashed var(--border-color);
     padding-top: 12px;
     margin-top: 4px;
+    justify-content: flex-start;
   }
 
   .log-size {

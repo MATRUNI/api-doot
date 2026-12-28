@@ -94,10 +94,10 @@ function FetchComponent() {
   }, [openContextMenu, loadingApi, navigate, handleAddTab, copyToClipboard, APIList]);
 
   return (
-    <div className="fetch-container" onContextMenu={handleBackgroundContextMenu}>
-      <header className="fetch-header">
+    <div className="fetch-container u-w-full t-text" onContextMenu={handleBackgroundContextMenu}>
+      <header className="fetch-header u-center u-mb-4">
         <h1>API Library</h1>
-        <p>Select a pre-configured API to start testing your requests.</p>
+        <p className="u-muted">Select a pre-configured API to start testing your requests.</p>
       </header>
       {isLoading ? (
         <LibraryLoader />

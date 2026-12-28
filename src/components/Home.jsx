@@ -272,17 +272,13 @@ function HomeContent() {
 
   return (
     <div
-      style={{
-        minHeight: '100dvh',
-        width: '100%',
-        display: 'flex',
-        flexDirection: 'column',
-      }}
+      className="u-flex u-flex-col u-w-full"
+      style={{ minHeight: '100dvh' }}
       onContextMenu={handle}
     >
       <NavBar />
 
-      <div style={{ flex: 1, display: 'flex', flexDirection: 'column' }}>
+      <div className="u-flex u-flex-col u-flex-1">
         <Suspense fallback={<StartBootLoader />}>
           <Outlet />
         </Suspense>

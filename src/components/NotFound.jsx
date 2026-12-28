@@ -12,22 +12,22 @@ function NotFound() {
 
   return (
     <motion.section
-      className="not-found-shell"
+      className="not-found-shell u-flex u-items-center u-justify-center"
       initial="hidden"
       animate="visible"
       {...prismMotion}
     >
-      <div className="not-found-card">
-        <div className="not-found-top-bar">
-          <span className="not-found-badge">
+      <div className="not-found-card p-card u-w-full u-center">
+        <div className="not-found-top-bar u-flex u-flex-wrap u-items-center u-justify-between u-gap-2 u-mb-4">
+          <span className="p-pill p-pill-sm c-err">
             <span className="not-found-badge-dot" aria-hidden="true" />
-            <AlertTriangle size={13} />
+            <AlertTriangle size={12} />
             HTTP_404 // ROUTE_NOT_FOUND
           </span>
-          <span className="not-found-signal">VOID_SCANNER</span>
+          <span className="u-mono u-text-xs u-muted" style={{ letterSpacing: '0.08em', opacity: 0.75 }}>VOID_SCANNER</span>
         </div>
 
-        <div className="steed-stage not-found-mascot-stage" onClick={() => navigate('/')}>
+        <div className="steed-stage u-pointer" style={{ margin: '0.25rem auto 0.5rem' }} onClick={() => navigate('/')}>
           <div className="steed-portal-ring" aria-hidden="true" />
           <div className="steed-loader-streaks" aria-hidden="true">
             <span className="steed-loader-streak s1" />
@@ -44,23 +44,23 @@ function NotFound() {
           />
         </div>
 
-        <div className="not-found-code">
-          4<span className="not-found-zero">0</span>4
+        <div className="not-found-code t-text">
+          4<span className="t-brand">0</span>4
         </div>
 
-        <h1 className="not-found-title">DISPATCH_LOST_IN_THE_VOID</h1>
-        <p className="not-found-subtitle">
+        <h1 className="not-found-title u-mono t-text">DISPATCH_LOST_IN_THE_VOID</h1>
+        <p className="u-text-sm u-muted" style={{ lineHeight: 1.6, margin: '0 0 1.75rem', wordBreak: 'break-word' }}>
           No endpoint or workspace view is registered for{' '}
-          <code className="not-found-path">
+          <code className="p-code t-brand">
             {location.pathname}
             {location.search}
           </code>
         </p>
 
-        <div className="not-found-actions">
+        <div className="not-found-actions u-flex u-flex-wrap u-justify-center u-gap-2">
           <button
             type="button"
-            className="not-found-btn primary"
+            className="p-btn p-btn-primary"
             onClick={() => navigate('/')}
           >
             <Home size={15} />
@@ -68,7 +68,7 @@ function NotFound() {
           </button>
           <button
             type="button"
-            className="not-found-btn secondary"
+            className="p-btn"
             onClick={() => navigate('/endpoints')}
           >
             <Terminal size={15} />
@@ -76,7 +76,7 @@ function NotFound() {
           </button>
           <button
             type="button"
-            className="not-found-btn ghost"
+            className="p-btn p-btn-ghost"
             onClick={() => navigate(-1)}
           >
             <ArrowLeft size={15} />

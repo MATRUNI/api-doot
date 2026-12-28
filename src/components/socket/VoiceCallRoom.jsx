@@ -132,9 +132,9 @@ export default function VoiceCallRoom() {
         </div>
 
         <div className="comm-metrics-group">
-          <div className="comm-metric-chip">
-            <Users size={12} className="chip-icon green" />
-            <span>ONLINE_RELAYS: <strong>{onlineUsers.length}</strong></span>
+          <div className="p-pill p-pill-sm">
+            <Users size={12} className="t-green" />
+            <span>ONLINE_RELAYS: <strong className="t-text">{onlineUsers.length}</strong></span>
           </div>
         </div>
       </header>
@@ -186,7 +186,7 @@ export default function VoiceCallRoom() {
                 />
               </div>
 
-              <button type="submit" className="dialer-connect-btn" disabled={!targetUser.trim() || isInCall}>
+              <button type="submit" className="p-btn p-btn-primary u-w-full u-justify-center u-mono u-bold" style={{ padding: 12 }} disabled={!targetUser.trim() || isInCall}>
                 <Zap size={14} /> INITIALIZE_CALL
               </button>
             </form>

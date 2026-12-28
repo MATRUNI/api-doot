@@ -238,39 +238,51 @@ function Console() {
           <div className="line-y"></div>
           <div className="line-x"></div>
         </div>
-        <header className="fetch-header">
-          <div className='top-section'>
-            <motion.div className="status-pill" {...fadeFromLeft}>
+        <header className="fetch-header u-center u-mb-4">
+          <div className="u-flex u-items-center u-gap-3 u-flex-wrap u-mb-2">
+            <motion.div className="p-pill p-pill-sm c-ok" {...fadeFromLeft}>
               <History size={14} />
               SYSTEM_TELEMETRY
             </motion.div>
             <motion.div 
-              className="status-pill storage-pill" 
+              className="p-pill p-pill-sm c-brand" 
               {...fadeFromRight} 
               title="Exact IndexedDB footprint (api_os_history_db -> history table)"
             >
-              <Database size={13} className="storage-icon" />
-              <span>INDEXED_DB: <strong className="storage-size">{storageSize.formatted}</strong></span>
-              <span className="storage-count">({storageSize.count} records)</span>
+              <Database size={13} />
+              <span>INDEXED_DB: <strong>{storageSize.formatted}</strong></span>
+              <span className="u-muted">({storageSize.count} records)</span>
             </motion.div>
           </div>
           <h1 {...fadeFromRight}>Cache Console</h1>
-          <motion.p {...fadeFromLeft}>Rehydrate historical request variables back into your current session workbench.</motion.p>
+          <motion.p className="u-muted" {...fadeFromLeft}>Rehydrate historical request variables back into your current session workbench.</motion.p>
         </header>
-        <motion.div className="console-toolbar" {...fadeFromLeft}>
-          <div className="format-toggle">
-            <button className={`format-btn ${filter === 'ALL' ? 'active' : ''}`} onClick={() => setFilter('ALL')}>
+        <motion.div className="u-flex u-justify-between u-items-center u-gap-2 u-mb-4" {...fadeFromLeft}>
+          <div className="p-panel u-flex u-items-center u-gap-1" style={{ padding: 3 }}>
+            <button
+              type="button"
+              className={`p-btn p-btn-sm ${filter === 'ALL' ? 'c-brand' : 'p-btn-ghost'}`}
+              onClick={() => setFilter('ALL')}
+            >
               <Terminal size={14} /> All
             </button>
-            <button className={`format-btn ${filter === 'SUCCESS' ? 'active active-success' : ''}`} onClick={() => setFilter('SUCCESS')}>
+            <button
+              type="button"
+              className={`p-btn p-btn-sm ${filter === 'SUCCESS' ? 'c-ok' : 'p-btn-ghost'}`}
+              onClick={() => setFilter('SUCCESS')}
+            >
               <CheckCircle2 size={14} /> Success
             </button>
-            <button className={`format-btn ${filter === 'FAILED' ? 'active active-error' : ''}`} onClick={() => setFilter('FAILED')}>
+            <button
+              type="button"
+              className={`p-btn p-btn-sm ${filter === 'FAILED' ? 'c-err' : 'p-btn-ghost'}`}
+              onClick={() => setFilter('FAILED')}
+            >
               <AlertTriangle size={14} /> Failures
             </button>
           </div>
           <motion.button
-            className="copy-btn purge-btn"
+            className="p-btn p-btn-sm p-btn-danger"
             disabled={logs.length === 0}
             onClick={clearHistory}
             whileHover={logs.length > 0 ? { scale: 1.02 } : {}}
@@ -281,7 +293,7 @@ function Console() {
         </motion.div>
         <div className="editor-window console-window">
           {filteredLogs.length === 0 ? (
-            <div className="empty-state terminal-empty">
+            <div className="p-empty u-mono u-muted" style={{ padding: '60px 20px' }}>
               <motion.span
                 className="terminal-prompt"
                 animate={{ opacity: [1, 0.2, 1] }}
@@ -292,7 +304,7 @@ function Console() {
               COLD STORAGE INACTIVE. PROCESS RUNS TO BEGIN INGESTION...
             </div>
           ) : (
-            <div className="console-log-list">
+            <div className="p-list">
               <AnimatePresence>
                 {filteredLogs.map((log, index) => (
                   <motion.div
@@ -306,8 +318,8 @@ function Console() {
                     transition={{ duration: 0.2, delay: index * 0.03 }}
                     whileTap={{ scale: 0.99 }}
                   >
-                    <div className="log-meta">
-                      <span className={`method-${log.method} log-time`}>
+                    <div className="log-meta u-flex u-items-center u-gap-3">
+                      <span className={`method-${log.method} log-time u-text-xs u-muted`}>
                         {new Date(log.timestamp).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' })}
                       </span>
                       <span className={`method-dropdown method-${log.method} log-method-badge`}>
@@ -315,10 +327,10 @@ function Console() {
                       </span>
                     </div>
     
-                    <div className="log-url-zone">
-                      <span className="log-url" title={log.url}>{log.url}</span>
-                      <div className="log-badges">
-                        <span className="payload-indicator-dot category-badge">
+                    <div className="u-flex u-flex-col u-gap-1 u-overflow-hidden u-min-w-0" style={{ paddingRight: 15 }}>
+                      <span className="log-url t-text u-truncate" title={log.url}>{log.url}</span>
+                      <div className="u-flex u-items-center u-gap-2">
+                        <span className="p-badge c-brand u-upper" style={{ fontSize: '0.65rem', padding: '1px 6px' }}>
                           {log.category || 'BLOB'}
                         </span>
                         <span className="payload-indicator-dot">
@@ -327,9 +339,9 @@ function Console() {
                       </div>
                     </div>
     
-                    <div className="log-metrics">
+                    <div className="log-metrics u-flex u-justify-end u-items-center u-gap-4">
                       <span 
-                        className="log-time-badge"
+                        className="p-badge c-info"
                         title={
                           (log.response?.timing || log.timing)
                             ? `Response Latency: ${log.response?.time || '0ms'}\n• DNS: ${(log.response?.timing || log.timing).dns || 0}ms\n• TCP: ${(log.response?.timing || log.timing).tcp || 0}ms\n• TLS: ${(log.response?.timing || log.timing).tls || 0}ms\n• TTFB: ${(log.response?.timing || log.timing).ttfb || 0}ms\n• Download: ${(log.response?.timing || log.timing).download || 0}ms`
@@ -339,7 +351,7 @@ function Console() {
                         <Clock size={11} className="clock-icon" />
                         {typeof log.response?.time === 'number' ? `${log.response.time}ms` : (log.response?.time || '0ms')}
                       </span>
-                      <span className="log-size">{log.size}</span>
+                      <span className="log-size u-text-xs u-muted" style={{ whiteSpace: 'nowrap' }}>{log.size}</span>
                       <span className={`status-${getStatusClass(log?.response?.status)} log-status`}>
                         {log?.response?.status || 'ERR'}
                       </span>

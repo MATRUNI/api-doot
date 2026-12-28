@@ -23,6 +23,7 @@ import SharedInboxModal from './components/SharedInboxModal'
 import { Outlet } from 'react-router-dom';
 import { ShareContext } from './context/ShareContext'
 import Onboarding from './components/Onboarding'
+import CssPlayground from './components/CssPlayground'
 const router=new createBrowserRouter([
   {
     element:<AppLayout />,
@@ -73,6 +74,10 @@ const router=new createBrowserRouter([
         {
           path:'/profile',
           element:<UserProfileManifest/>
+        },
+        {
+          path:'/css-playground',
+          element:<CssPlayground/>
         },
         {
           path:'*',

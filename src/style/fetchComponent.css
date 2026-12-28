@@ -1,15 +1,12 @@
 .fetch-container {
-  width: 100%;
   box-sizing: border-box;
   max-width: 1600px;
   margin: 0 auto;
   padding: 40px 32px;
-  color: var(--text-main);
 }
 
 .fetch-header {
   margin-bottom: 40px;
-  text-align: center;
 }
 
 .fetch-header h1 {
@@ -42,11 +39,6 @@
 @keyframes stream {
   to { background-position: 200% center; }
 }
-
-.fetch-header p {
-  color: var(--text-muted); 
-}
-
 
 .api-grid {
   width: 100%;
@@ -141,20 +133,6 @@
   font-weight: bold;
 }
 
-.response-tag {
-  font-family: monospace;
-  font-size: 0.7rem;
-  background: color-mix(in srgb, var(--text-main) 4%, transparent);
-  padding: 4px 10px;
-  border-radius: 4px;
-  border: 1px solid var(--border-color); 
-  color: var(--text-muted); 
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  transition: all 0.2s ease;
-}
-
 .api-card:hover .response-tag {
   color: var(--text-main); 
   border-color: var(--brand-color);
@@ -229,14 +207,8 @@
 }
 
 .configure-btn {
-  width: 100%;
   box-sizing: border-box;
-  background: var(--accent-color);
-  color: var(--bg-color); 
   border: none;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
   padding: 12px;
   border-radius: 8px;
   font-weight: 600;

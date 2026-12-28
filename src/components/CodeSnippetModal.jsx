@@ -116,32 +116,34 @@ export default function CodeSnippetModal({ isOpen, onClose, requestData }) {
 
   return (
     <AnimatePresence>
-      <div className="modal-backdrop" onClick={onClose}>
+      <div className="p-modal-backdrop" onClick={onClose}>
         <motion.div 
-          className="snippet-modal-surface" 
+          className="p-modal-surface u-flex u-flex-col" 
+          style={{ maxWidth: 800, maxHeight: '85vh' }}
           onClick={(e) => e.stopPropagation()}
           initial={{ opacity: 0, scale: 0.95, y: 20 }}
           animate={{ opacity: 1, scale: 1, y: 0 }}
           exit={{ opacity: 0, scale: 0.95, y: 20 }}
           transition={{ duration: 0.2, ease: "easeOut" }}
         >
-          <div className="snippet-header">
-            <div className="snippet-title">
-              <Code2 size={20} className="text-blue-400" />
+          <div className="p-toolbar">
+            <div className="u-flex u-items-center u-gap-2 u-semibold u-text-base">
+              <Code2 size={20} style={{ color: 'var(--status-info)' }} />
               <span>Generate Code Snippet</span>
             </div>
             <button 
-              className="snippet-close-btn" 
+              type="button"
+              className="p-btn p-btn-sm p-btn-danger" 
               onClick={onClose} 
               title="Close (ESC)"
             >
-              <X size={16} />
+              <X size={15} />
               <span>ESC</span>
             </button>
           </div>
           
-          <div className="snippet-body">
-            <div className="snippet-toolbar">
+          <div className="u-flex u-flex-col u-flex-1 u-overflow-hidden">
+            <div className="p-toolbar u-bg-input">
               <CustomDropdown 
                 value={activeLanguage}
                 onChange={handleLanguageChange}
@@ -165,7 +167,8 @@ export default function CodeSnippetModal({ isOpen, onClose, requestData }) {
               )}
 
               <button 
-                className={`copy-btn ${copied ? 'copied' : ''}`} 
+                type="button"
+                className={`p-btn p-btn-sm ${copied ? 'c-ok-solid' : ''}`} 
                 onClick={handleCopy}
               >
                 {copied ? <Check size={14} /> : <Copy size={14} />}
@@ -173,7 +176,7 @@ export default function CodeSnippetModal({ isOpen, onClose, requestData }) {
               </button>
             </div>
             
-            <div className="code-container">
+            <div className="code-container u-relative u-flex-1 u-overflow-hidden u-bg-input u-flex u-flex-col">
               {LANGUAGE_ICONS[activeLanguage] ? (
                 <div className="code-watermark-vector">
                   {LANGUAGE_ICONS[activeLanguage]}
@@ -195,7 +198,7 @@ export default function CodeSnippetModal({ isOpen, onClose, requestData }) {
                   />
                 )
               )}
-              <pre className="code-block">
+              <pre className="u-relative u-mono u-text-sm u-p-6 u-flex-1 u-scroll-y u-break-all t-text" style={{ margin: 0, zIndex: 1, whiteSpace: 'pre-wrap' }}>
                 <code>{codeSnippet}</code>
               </pre>
             </div>

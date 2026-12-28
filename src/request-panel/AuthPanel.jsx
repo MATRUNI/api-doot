@@ -89,11 +89,11 @@ export default function AuthPanel() {
   };
 
   return (
-    <div className="auth-panel-container">
+    <div className="auth-panel-container p-card u-flex u-flex-col u-gap-4">
       {/* Panel Top Header Bar */}
-      <div className="auth-panel-header">
-        <div className="auth-type-selector-group">
-          <label className="auth-label">Type:</label>
+      <div className="u-flex u-items-center u-justify-between u-flex-wrap u-gap-2 u-border-b" style={{ paddingBottom: 12 }}>
+        <div className="u-flex u-items-center u-gap-3">
+          <label className="p-label">Type:</label>
           <CustomDropdown
             className="auth-dropdown"
             value={auth.type}
@@ -106,7 +106,7 @@ export default function AuthPanel() {
         {auth.type !== 'none' && (
           <button 
             type="button" 
-            className="auth-clear-btn" 
+            className="p-btn p-btn-sm p-btn-danger" 
             onClick={handleClearAuth}
             title="Reset authentication"
           >
@@ -117,49 +117,48 @@ export default function AuthPanel() {
       </div>
 
       {/* Main Configuration Form Area */}
-      <div className="auth-panel-content">
+      <div className="u-flex u-flex-col u-gap-4 u-flex-1">
         {auth.type === 'none' && (
-          <div className="auth-empty-state">
-            <div className="auth-empty-icon">
-              <ShieldOff size={32} />
-            </div>
-            <h4>No Authentication Selected</h4>
-            <p>This request will be sent without any authorization headers.</p>
-            <div className="auth-quick-actions">
+          <div className="p-empty p-panel u-flex u-flex-col u-items-center u-justify-center u-gap-2" style={{ borderStyle: 'dashed', padding: '40px 20px' }}>
+            <ShieldOff size={32} className="u-muted u-mb-1" />
+            <h4 className="u-text-base u-semibold t-text" style={{ margin: 0 }}>No Authentication Selected</h4>
+            <p className="u-text-xs u-muted" style={{ margin: 0, maxWidth: 340 }}>This request will be sent without any authorization headers.</p>
+            <div className="u-flex u-gap-2 u-mt-3 u-flex-wrap u-justify-center">
               <button 
                 type="button" 
-                className="auth-quick-btn"
+                className="p-btn p-btn-sm"
                 onClick={() => handleFieldChange('type', 'bearer')}
               >
-                <KeyRound size={14} /> Enable Bearer Token
+                <KeyRound size={14} className="t-brand" /> Enable Bearer Token
               </button>
               <button 
                 type="button" 
-                className="auth-quick-btn"
+                className="p-btn p-btn-sm"
                 onClick={() => handleFieldChange('type', 'basic')}
               >
-                <Lock size={14} /> Enable Basic Auth
+                <Lock size={14} style={{ color: 'var(--status-info)' }} /> Enable Basic Auth
               </button>
             </div>
           </div>
         )}
 
         {auth.type === 'bearer' && (
-          <div className="auth-form-card">
-            <div className="auth-card-title">
-              <KeyRound size={16} className="auth-accent-icon bearer" />
+          <div className="p-panel u-p-4 u-flex u-flex-col u-gap-3">
+            <div className="u-flex u-items-center u-gap-2 u-text-sm u-semibold t-text">
+              <KeyRound size={16} className="t-brand" />
               <span>Bearer Token Authentication</span>
             </div>
-            <p className="auth-helper-text">
-              The token will be prefixed with <code>Bearer </code> and sent in the <code>Authorization</code> request header.
+            <p className="u-text-xs u-muted" style={{ margin: 0, lineHeight: 1.4 }}>
+              The token will be prefixed with <code className="p-code t-brand">Bearer </code> and sent in the <code className="p-code t-brand">Authorization</code> request header.
             </p>
 
-            <div className="auth-input-row">
-              <label className="auth-field-label">Token</label>
-              <div className="auth-input-wrapper">
+            <div className="u-flex u-flex-col u-gap-1">
+              <label className="p-label">Token</label>
+              <div className="u-relative u-flex u-items-center u-w-full">
                 <input
                   type={showSecret ? "text" : "password"}
-                  className="auth-text-input"
+                  className="p-input u-mono u-text-xs"
+                  style={{ paddingRight: 36 }}
                   placeholder="Paste Bearer Token or JWT..."
                   value={auth.token || ''}
                   onChange={(e) => handleFieldChange('token', e.target.value)}
@@ -168,7 +167,7 @@ export default function AuthPanel() {
                 />
                 <button
                   type="button"
-                  className="auth-eye-btn"
+                  className="auth-eye-btn p-btn p-btn-sm p-btn-ghost"
                   onClick={() => setShowSecret(!showSecret)}
                   title={showSecret ? "Hide Token" : "Show Token"}
                 >
@@ -180,41 +179,40 @@ export default function AuthPanel() {
         )}
 
         {auth.type === 'basic' && (
-          <div className="auth-form-card">
-            <div className="auth-card-title">
-              <Lock size={16} className="auth-accent-icon basic" />
+          <div className="p-panel u-p-4 u-flex u-flex-col u-gap-3">
+            <div className="u-flex u-items-center u-gap-2 u-text-sm u-semibold t-text">
+              <Lock size={16} style={{ color: 'var(--status-info)' }} />
               <span>Basic Authentication</span>
             </div>
-            <p className="auth-helper-text">
-              Credentials will be Base64-encoded and sent as <code>Authorization: Basic &lt;credentials&gt;</code>.
+            <p className="u-text-xs u-muted" style={{ margin: 0, lineHeight: 1.4 }}>
+              Credentials will be Base64-encoded and sent as <code className="p-code t-brand">Authorization: Basic &lt;credentials&gt;</code>.
             </p>
 
-            <div className="auth-grid-fields">
-              <div className="auth-input-row">
-                <label className="auth-field-label">
+            <div className="u-grid u-grid-2 u-gap-3">
+              <div className="u-flex u-flex-col u-gap-1">
+                <label className="p-label u-flex u-items-center u-gap-1">
                   <User size={13} /> Username
                 </label>
-                <div className="auth-input-wrapper">
-                  <input
-                    type="text"
-                    className="auth-text-input"
-                    placeholder="Enter username..."
-                    value={auth.username || ''}
-                    onChange={(e) => handleFieldChange('username', e.target.value)}
-                    autoComplete="off"
-                    spellCheck="false"
-                  />
-                </div>
+                <input
+                  type="text"
+                  className="p-input u-mono u-text-xs"
+                  placeholder="Enter username..."
+                  value={auth.username || ''}
+                  onChange={(e) => handleFieldChange('username', e.target.value)}
+                  autoComplete="off"
+                  spellCheck="false"
+                />
               </div>
 
-              <div className="auth-input-row">
-                <label className="auth-field-label">
+              <div className="u-flex u-flex-col u-gap-1">
+                <label className="p-label u-flex u-items-center u-gap-1">
                   <Lock size={13} /> Password
                 </label>
-                <div className="auth-input-wrapper">
+                <div className="u-relative u-flex u-items-center u-w-full">
                   <input
                     type={showSecret ? "text" : "password"}
-                    className="auth-text-input"
+                    className="p-input u-mono u-text-xs"
+                    style={{ paddingRight: 36 }}
                     placeholder="Enter password..."
                     value={auth.password || ''}
                     onChange={(e) => handleFieldChange('password', e.target.value)}
@@ -223,7 +221,7 @@ export default function AuthPanel() {
                   />
                   <button
                     type="button"
-                    className="auth-eye-btn"
+                    className="auth-eye-btn p-btn p-btn-sm p-btn-ghost"
                     onClick={() => setShowSecret(!showSecret)}
                     title={showSecret ? "Hide Password" : "Show Password"}
                   >
@@ -237,21 +235,21 @@ export default function AuthPanel() {
 
         {/* Live Header Preview Footer */}
         {auth.type !== 'none' && (
-          <div className="auth-preview-card">
-            <div className="auth-preview-header">
-              <div className="auth-preview-title">
-                <Sparkles size={14} className="preview-sparkle" />
+          <div className="p-panel u-p-4 u-flex u-flex-col u-gap-2" style={{ marginTop: 'auto' }}>
+            <div className="u-flex u-items-center u-justify-between u-flex-wrap u-gap-2">
+              <div className="u-flex u-items-center u-gap-2 u-text-xs u-semibold u-muted">
+                <Sparkles size={14} style={{ color: 'var(--status-warn)' }} />
                 <span>Computed Header Preview</span>
               </div>
               {generatedHeaderValue && (
                 <button 
                   type="button" 
-                  className="auth-copy-header-btn" 
+                  className="p-btn p-btn-sm" 
                   onClick={handleCopyHeader}
                   title="Copy computed Authorization header"
                 >
                   {copied ? (
-                    <><Check size={12} /> Copied</>
+                    <><Check size={12} className="t-green" /> Copied</>
                   ) : (
                     <><Copy size={12} /> Copy Header</>
                   )}
@@ -259,20 +257,20 @@ export default function AuthPanel() {
               )}
             </div>
             
-            <div className="auth-preview-code">
+            <div className="p-card u-p-3 u-scroll-x u-mono u-text-xs u-flex u-items-center" style={{ minHeight: 38 }}>
               {generatedHeaderValue ? (
                 <code>
-                  <span className="header-key">Authorization:</span>{' '}
-                  <span className="header-val">{generatedHeaderValue}</span>
+                  <span style={{ color: 'var(--status-info)' }} className="u-semibold">Authorization:</span>{' '}
+                  <span className="t-brand u-break-all">{generatedHeaderValue}</span>
                 </code>
               ) : (
-                <span className="preview-placeholder">
+                <span className="u-muted u-text-xs" style={{ fontStyle: 'italic' }}>
                   Enter {auth.type === 'bearer' ? 'token' : 'credentials'} above to generate the Authorization header preview.
                 </span>
               )}
             </div>
 
-            <div className="auth-footer-notice">
+            <div className="u-flex u-items-center u-gap-2 u-text-xs u-muted">
               <Info size={13} />
               <span>This header will be injected automatically during request dispatch and code generation.</span>
             </div>

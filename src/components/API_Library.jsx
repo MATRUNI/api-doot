@@ -141,13 +141,13 @@ function API_Library() {
                 {`By ${api.developer}`}
               </div>
             )}
-            <div className="card-meta">
-              <div className="card-badge">
-                <Terminal size={14}/>
+            <div className="u-flex u-items-center u-justify-between u-gap-2 u-flex-wrap u-mb-4">
+              <div className="p-badge c-brand u-upper">
+                <Terminal size={13}/>
                 {api.category}
               </div>
-              <div className="response-tag">
-                <span className="pulse-dot"></span>
+              <div className="p-badge c-neutral response-tag">
+                <span className="p-pulse-dot"></span>
                 {api.responseType}
               </div>
             </div>
@@ -173,7 +173,7 @@ function API_Library() {
             </div>
 
             <button 
-              className="configure-btn" 
+              className="configure-btn t-accent-bg u-w-full u-flex u-items-center u-justify-between" 
               onClick={() => handleConfigure(api)}
             >
               Configure in Endpoints

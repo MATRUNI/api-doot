@@ -163,24 +163,25 @@ function ConfigSharing({ isOpen, onClose }) {
   if (!isOpen) return null;
 
   return (
-    <div className="modal-backdrop" onClick={onClose}>
+    <div className="p-modal-backdrop" onClick={onClose}>
       <motion.div 
-        className="modal-surface config-modal-surface" 
+        className="p-modal-surface u-flex u-flex-col"
+        style={{ maxWidth: 480, maxHeight: '90vh' }}
         onClick={(e) => e.stopPropagation()}
         initial={{ opacity: 0, scale: 0.95, y: 10 }}
         animate={{ opacity: 1, scale: 1, y: 0 }}
         exit={{ opacity: 0, scale: 0.95, y: 10 }}
         transition={{ duration: 0.2, ease: "easeOut" }}
       >
-        <div className="modal-interior-content config-modal-content">
+        <div className="u-p-4 u-scroll-y u-flex-1 u-flex u-flex-col">
 
-          <div className="config-header-row">
-            <div className="config-title-group">
-              <Share2 size={18} className="config-brand-icon" />
-              <h3>{isUserSelect ? "Search User" : "Config data"}</h3>
+          <div className="u-flex u-justify-between u-items-center u-mb-4">
+            <div className="u-flex u-items-center u-gap-2">
+              <Share2 size={18} className="t-config" />
+              <h3 className="u-text-base u-semibold t-text" style={{ margin: 0 }}>{isUserSelect ? "Search User" : "Config data"}</h3>
             </div>
             <button 
-              className="modal-close-corner-btn" 
+              className="p-btn p-btn-sm p-btn-danger" 
               onClick={onClose} 
               title="Close Panel (ESC)"
             >

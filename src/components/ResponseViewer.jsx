@@ -329,39 +329,42 @@ const ResponseViewer = forwardRef((props, ref) => {
                                 {`${stressTelemetry?.completed || 0} / ${stressTelemetry?.total || 0} reqs`}
                             </span>
                             {stressTelemetry?.isRunning ? (
-                                <span className="stress-status-pill running" style={{ padding: '2px 8px', fontSize: '0.68rem' }}>
-                                    <span className="stress-pulse-dot" style={{ width: '6px', height: '6px' }} />
+                                <span className="p-pill p-pill-sm c-brand">
+                                    <span className="p-pulse-dot" style={{ width: '6px', height: '6px' }} />
                                     <span>RUNNING ({stressTelemetry.percent || 0}%)</span>
                                 </span>
                             ) : stressTelemetry?.finalReport ? (
-                                <span className={`stress-status-pill ${stressTelemetry.aborted ? 'aborted' : 'completed'}`} style={{ padding: '2px 8px', fontSize: '0.68rem' }}>
+                                <span className={`p-pill p-pill-sm ${stressTelemetry.aborted ? 'c-err' : 'c-ok'}`}>
                                     {stressTelemetry.aborted ? 'ABORTED' : 'COMPLETED'}
                                 </span>
                             ) : (
-                                <span className="stress-status-pill idle" style={{ padding: '2px 8px', fontSize: '0.68rem' }}>
+                                <span className="p-pill p-pill-sm">
                                     READY
                                 </span>
                             )}
                         </div>
 
-                        <div className="response-meta">
+                        <div className="response-meta u-flex u-items-center u-gap-2 u-flex-wrap">
                             {response.status && (
-                                <span className={`status-badge status-${getStatusClass(response.status)}`}>
+                                <span
+                                    className={`status-badge status-${getStatusClass(response.status)}`}
+                                    style={{ height: 24, boxSizing: 'border-box', display: 'inline-flex', alignItems: 'center', margin: 0, padding: '0 10px' }}
+                                >
                                     {`${getStatusText(response.status)} ${response.status}`}
                                 </span>
                             )}
 
-                            <span className="time-badge" style={{ background: 'rgba(245, 158, 11, 0.1)', color: '#f59e0b', border: '1px solid rgba(245, 158, 11, 0.3)' }} title="Total benchmark execution time">
+                            <span className="p-pill p-pill-sm c-warn" style={{ height: 24, boxSizing: 'border-box', padding: '0 10px' }} title="Total benchmark execution time">
                                 <TbClock size={12} />
                                 <span>{`${(((stressTelemetry?.finalReport?.elapsedMs || stressTelemetry?.elapsedMs) || 0) / 1000).toFixed(2)}s`}</span>
                             </span>
 
-                            <span className="time-badge latency-pill" title="Average or last request latency">
+                            <span className="p-pill p-pill-sm u-muted" style={{ height: 24, boxSizing: 'border-box', padding: '0 10px' }} title="Average or last request latency">
                                 <TbActivity size={12} />
                                 <span>{`${stressTelemetry?.finalReport?.latencies?.avg || stressTelemetry?.lastLatency || response.time || 0} ms`}</span>
                             </span>
 
-                            <span className="time-badge" style={{ background: 'rgba(73, 204, 144, 0.1)', color: '#49cc90', border: '1px solid rgba(73, 204, 144, 0.3)' }} title="Throughput in requests per second">
+                            <span className="p-pill p-pill-sm c-ok" style={{ height: 24, boxSizing: 'border-box', padding: '0 10px' }} title="Throughput in requests per second">
                                 <TbBolt size={12} />
                                 <span>{`${stressTelemetry?.finalReport?.throughputRps || stressTelemetry?.currentRps || 0} req/s`}</span>
                             </span>
@@ -369,7 +372,8 @@ const ResponseViewer = forwardRef((props, ref) => {
                             {stressTelemetry?.isRunning && (
                                 <button
                                     type="button"
-                                    className="stress-abort-sm-btn"
+                                    className="p-btn p-btn-sm p-btn-danger"
+                                    style={{ height: 24, boxSizing: 'border-box', padding: '0 10px', borderRadius: 'var(--radius-pill)' }}
                                     onClick={abortStressTest}
                                     title="Abort ongoing stress benchmark"
                                 >
@@ -391,7 +395,13 @@ const ResponseViewer = forwardRef((props, ref) => {
                         <div className="response-meta">
                             {response.executionRoute && (
                                 <span
-                                    className={`route-badge route-${response.executionRoute}`}
+                                    className={`p-pill p-pill-sm ${
+                                        response.executionRoute === 'vyom-native'
+                                            ? 'c-ok'
+                                            : response.executionRoute === 'proxy'
+                                            ? 'c-brand'
+                                            : ''
+                                    }`}
                                     title={
                                         response.executionRoute === 'vyom-native'
                                             ? 'Executed via Vyom native HTTP (zero-CORS)'
@@ -435,7 +445,7 @@ const ResponseViewer = forwardRef((props, ref) => {
             </div>
 
             {/* Response Sub-Tabs Bar */}
-            <div className="response-sub-tabs">
+            <div className="response-sub-tabs t-card u-flex u-border-b u-scroll-x">
                 {isStressMode && !isMobile ? (
                     <>
                         <button 
@@ -551,27 +561,29 @@ const ResponseViewer = forwardRef((props, ref) => {
                 ) : (
                     <>
                         {isStressMode && !isMobile && activeTab === 'telemetry' && (
-                            <div className="stress-response-wrapper">
+                            <div className="u-h-full">
                                 <StressTelemetryViewer onSelectTab={(tab) => setActiveTab(tab)} />
                             </div>
                         )}
 
                         {activeTab === "body" && (
                             !response.data && isStressMode ? (
-                                <div className="stress-empty-sample-prompt">
-                                    <TbFileCode size={36} className="stress-empty-icon" />
-                                    <h4>No Sample Response Captured Yet</h4>
-                                    <p>Launch a stress benchmark from the left panel to execute requests and inspect live server response bodies.</p>
+                                <div className="p-empty u-flex u-flex-col u-items-center u-justify-center u-h-full">
+                                    <TbFileCode size={36} className="t-brand u-mb-2" />
+                                    <h4 className="u-text-sm u-bold t-text" style={{ margin: '0 0 6px 0' }}>No Sample Response Captured Yet</h4>
+                                    <p className="u-muted u-text-xs u-mb-3" style={{ maxWidth: 380, margin: '0 0 12px 0' }}>Launch a stress benchmark from the left panel to execute requests and inspect live server response bodies.</p>
                                     <button 
                                         type="button" 
-                                        className="stress-empty-cta-btn"
+                                        className="p-btn p-btn-sm p-btn-primary"
                                         onClick={() => setActiveTab('telemetry')}
                                     >
                                         <TbGauge size={14} /> View Telemetry Dashboard
                                     </button>
                                 </div>
                             ) : response.data instanceof Blob ? (
-                                <div className="blob-notice">Binary asset loaded. Switch to the <strong>Preview</strong> tab to view.</div>
+                                <div className="u-flex u-justify-center u-items-center u-h-full u-mono u-text-sm u-muted t-input u-center u-p-6">
+                                    Binary asset loaded. Switch to the <strong className="t-brand" style={{ marginLeft: 5 }}>Preview</strong> tab to view.
+                                </div>
                             ) : (
                                 <CodeMirrorEditor 
                                     editable={false} 
@@ -651,11 +663,11 @@ const ResponseViewer = forwardRef((props, ref) => {
                 )}
             </div>
 
-            <div className='copy-container'>
-                <div style={{ display: 'flex', gap: '8px', alignItems: 'center' }}>
+            <div className="copy-container u-relative u-flex u-items-center u-flex-wrap u-gap-2">
+                <div className="u-flex u-items-center u-gap-2">
                     <button 
                         type="button" 
-                        className="copy-btn" 
+                        className="p-btn p-btn-sm c-brand" 
                         disabled={!response.data && !stressTelemetry?.finalReport} 
                         onClick={handleCopy}
                     >
@@ -663,7 +675,7 @@ const ResponseViewer = forwardRef((props, ref) => {
                     </button>
                     <button 
                         type="button" 
-                        className="copy-btn" 
+                        className="p-btn p-btn-sm c-brand" 
                         disabled={!response.data && !stressTelemetry?.finalReport} 
                         onClick={handleDownload} 
                         title="Download response or benchmark telemetry"
@@ -672,7 +684,7 @@ const ResponseViewer = forwardRef((props, ref) => {
                     </button>
                     <button 
                         type="button" 
-                        className="copy-btn" 
+                        className="p-btn p-btn-sm c-brand" 
                         onClick={() => setIsExpanded(!isExpanded)} 
                         title={isExpanded ? "Collapse view" : "Expand view"}
                     >
@@ -680,7 +692,7 @@ const ResponseViewer = forwardRef((props, ref) => {
                     </button>
                     <button 
                         type="button" 
-                        className='copy-btn clear-btn' 
+                        className="p-btn p-btn-sm c-warn" 
                         disabled={!response.data} 
                         onClick={() => setResponse({ status: 200 })}
                     >

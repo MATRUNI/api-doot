@@ -5,6 +5,7 @@ import { useNavigate } from 'react-router-dom';
 import '../style/UserProfileManifest.css';
 import Overview from './profile/Overview';
 import MatrixStats from './profile/MatrixStats';
+import SteedLoader from './SteedLoader';
 import { LayoutDashboard, BarChart3, User } from 'lucide-react';
 
 export default function UserDashboard() {
@@ -34,22 +35,11 @@ export default function UserDashboard() {
     }, [navigate]);
 
     if (loading) {
-        return (
-            <div className="void-loader-container">
-                <div className="void-scanner-box">
-                    <div className="scanner-line"></div>
-                    <div className="pulse-ring"></div>
-                    <div className="loader-brand">SYS_INIT</div>
-                </div>
-                <div className="loader-status-text">
-                    <span className="terminal-prompt">&gt;</span> SYNCHRONIZING_DASHBOARD...
-                </div>
-            </div>
-        );
+        return <SteedLoader statusText="SYNCHRONIZING_DASHBOARD" variant="fullscreen" />;
     }
 
     return (
-        <div className="dashboard-shell">
+        <div className="t-bg t-text u-sans u-flex u-flex-col u-w-full" style={{ minHeight: '100vh', overflowX: 'hidden', boxSizing: 'border-box' }}>
             <div className="profile-subnav-container">
                 <div className="profile-subnav-tabs">
                     <button 
@@ -68,11 +58,11 @@ export default function UserDashboard() {
                     </button>
                 </div>
                 <div className="profile-subnav-actions">
-                    <span className="profile-operator-badge">
+                    <span className="p-badge c-neutral profile-operator-badge">
                         <User size={13} />
                         <span>{user?.username || profile?.username || 'OPERATOR'}</span>
                     </span>
-                    <button className="logout-btn" onClick={() => handleLogout()} title="Sign out of operator session">
+                    <button className="p-btn p-btn-sm p-btn-danger" onClick={() => handleLogout()} title="Sign out of operator session">
                         ⏻ LOGOUT
                     </button>
                 </div>

@@ -482,41 +482,13 @@
     }
 }
 
-#profile .login-label {
-    display: inline-flex !important;
-    align-items: center;
-    justify-content: center;
-    padding: 4px 10px;
-    border-radius: 6px;
-    background: var(--brand-color);
-    color: #ffffff;
-    font-family: monospace;
-    font-size: 0.75rem;
-    font-weight: 700;
-    letter-spacing: 0.02em;
-}
-
-/* MODAL */
-.search-modal-surface {
-    width: 100%;
-    max-width: 500px;
-    max-height: 85vh;
-}
-
 .search-modal-input {
     background: transparent;
     border: none;
     color: var(--text-main);
     font-size: 16px; 
     width: 100%;
-    margin-left: 10px;
     outline: none;
-}
-
-/* Search Results Styles */
-.search-results-container {
-    max-height: 300px;
-    margin-top: 16px;
 }
 
 /* Vyom Frameless Window Controls */

@@ -40,22 +40,22 @@ function ResponsePreview({ data, type, category }) {
     };
 
     if (type === "SVG" && typeof data === "string") {
-        return <div dangerouslySetInnerHTML={{ __html: data }} className="preview-container svg-preview" />;
+        return <div dangerouslySetInnerHTML={{ __html: data }} className="preview-container u-flex u-justify-center u-items-center u-w-full u-h-full u-p-6" />;
     }
 
     if (type === "HTML") {
         return (
-            <div className="preview-container iframe-preview-wrapper">
-                <iframe title="HTML Preview" srcDoc={data} className="preview-iframe" />
+            <div className="preview-container iframe-preview-wrapper u-flex u-w-full u-h-full u-overflow-hidden">
+                <iframe title="HTML Preview" srcDoc={data} className="preview-iframe u-block u-w-full u-h-full u-min-w-0 t-bg" />
             </div>
         );
     }
 
     if (type === "CSV") {
         return (
-            <div className="preview-container csv-preview-wrapper">
+            <div className="preview-container csv-preview-wrapper u-flex u-items-start u-w-full u-h-full u-p-4 t-input">
                 {csvRows.length > 0 ? (
-                    <table className="csv-table">
+                    <table className="p-table t-bg u-rounded-md u-overflow-hidden">
                         <thead>
                             <tr>
                                 {csvRows[0].map((header, index) => (
@@ -74,7 +74,7 @@ function ResponsePreview({ data, type, category }) {
                         </tbody>
                     </table>
                 ) : (
-                    <pre className="preview-container text-preview">{typeof data === "string" ? data : "Loading CSV..."}</pre>
+                    <pre className="preview-container text-preview u-mono u-w-full u-h-full t-text t-input">{typeof data === "string" ? data : "Loading CSV..."}</pre>
                 )}
             </div>
         );
@@ -84,40 +84,40 @@ function ResponsePreview({ data, type, category }) {
     switch (category) {
         case "IMAGE":
             return url ? (
-                <div className="preview-container image-preview-wrapper">
-                    <img src={url} alt="Preview" className="preview-image" />
+                <div className="preview-container u-flex u-justify-center u-items-center u-w-full u-h-full u-p-6">
+                    <img src={url} alt="Preview" className="preview-image u-rounded-md" />
                 </div>
             ) : null;
 
         case "DOCUMENT":
             return url ? (
-                <div className="preview-container iframe-preview-wrapper">
-                    <iframe title="Document Preview" src={url} className="preview-iframe" />
+                <div className="preview-container iframe-preview-wrapper u-flex u-w-full u-h-full u-overflow-hidden">
+                    <iframe title="Document Preview" src={url} className="preview-iframe u-block u-w-full u-h-full u-min-w-0 t-bg" />
                 </div>
             ) : null;
 
         case "AUDIO":
             return url ? (
-                <div className="preview-container audio-preview-wrapper">
-                    <audio key={url} controls src={url} className="preview-audio" />
+                <div className="preview-container u-flex u-justify-center u-items-center u-w-full u-h-full u-p-6">
+                    <audio key={url} controls src={url} className="preview-audio u-w-full" />
                 </div>
             ) : null;
 
         case "VIDEO":
             return url ? (
-                <div className="preview-container video-preview-wrapper">
-                    <video key={url} controls src={url} className="preview-video" />
+                <div className="preview-container u-flex u-justify-center u-items-center u-w-full u-h-full u-p-6">
+                    <video key={url} controls src={url} className="preview-video u-rounded-md" />
                 </div>
             ) : null;
             
         case "ARCHIVE":
         default:
             if (typeof data === "string") {
-                return <pre className="preview-container text-preview">{data}</pre>;
+                return <pre className="preview-container text-preview u-mono u-w-full u-h-full t-text t-input">{data}</pre>;
             }
             return (
-                <div className="preview-container unsupported-preview">
-                    <h1>Preview not supported for this format.</h1>
+                <div className="p-empty u-flex u-justify-center u-items-center u-h-full">
+                    <h1 className="u-text-base" style={{ fontWeight: 'normal' }}>Preview not supported for this format.</h1>
                 </div>
             );
     }

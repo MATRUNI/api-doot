@@ -142,42 +142,43 @@ export default function ProxyDownloadModal({ isOpen, onClose }) {
 
     return (
         <AnimatePresence>
-            <div className="modal-backdrop" onClick={onClose}>
+            <div className="p-modal-backdrop" onClick={onClose}>
                 <motion.div 
-                    className="modal-surface proxy-modal-surface" 
+                    className="p-modal-surface u-flex u-flex-col" 
+                    style={{ maxWidth: 520, maxHeight: '86vh' }}
                     onClick={(e) => e.stopPropagation()}
                     initial={{ opacity: 0, scale: 0.95, y: 10 }}
                     animate={{ opacity: 1, scale: 1, y: 0 }}
                     exit={{ opacity: 0, scale: 0.95, y: 10 }}
                     transition={{ duration: 0.18, ease: "easeOut" }}
                 >
-                    <div className="modal-interior-content">
+                    <div className="u-p-4 u-scroll-y u-flex-1">
                         
                         {/* Header */}
-                        <div className="config-header-row proxy-header-row">
-                            <div className="config-title-group">
-                                <Server size={20} className="config-brand-icon" />
+                        <div className="u-flex u-items-center u-justify-between u-gap-3 u-border-b" style={{ paddingBottom: 12 }}>
+                            <div className="u-flex u-items-center u-gap-3">
+                                <Server size={20} className="t-brand" />
                                 <div>
-                                    <h3 className="proxy-title-text">
+                                    <h3 className="u-flex u-items-center u-gap-2 u-text-base u-semibold t-text" style={{ margin: 0 }}>
                                         Sankram Proxy
-                                        <span className="sankram-tag-pill">{release?.tag_name || 'v1.2.0'}</span>
+                                        <span className="p-pill p-pill-sm c-brand">{release?.tag_name || 'v1.2.0'}</span>
                                     </h3>
-                                    <span className="sankram-powered-sub">
-                                        <Zap size={11} className="sankram-powered-icon" /> Powered by Sankram C Engine
+                                    <span className="u-inline-flex u-items-center u-gap-1 u-text-xs u-muted" style={{ marginTop: 2 }}>
+                                        <Zap size={11} className="t-brand" /> Powered by Sankram C Engine
                                     </span>
                                 </div>
                             </div>
-                            <button className="modal-close-corner-btn" onClick={onClose} title="Close Panel (ESC)">
+                            <button className="p-btn p-btn-sm p-btn-danger" onClick={onClose} title="Close Panel (ESC)">
                                 <X size={15} />
                                 <span>ESC</span>
                             </button>
                         </div>
 
-                        <div className="proxy-modal-body">
+                        <div className="u-flex u-flex-col u-gap-3" style={{ paddingTop: 14 }}>
                             {/* Live Status Bar */}
-                            <div className={`sankram-status-banner ${isProxyRunning ? 'online' : 'offline'}`}>
-                                <div className="sankram-status-info">
-                                    <span className={`status-dot ${isProxyRunning ? 'online' : 'offline'}`} />
+                            <div className={`p-alert u-justify-between ${isProxyRunning ? 'c-ok' : 'c-err'}`}>
+                                <div className="u-flex u-items-center u-gap-2">
+                                    <span className="p-pulse-dot" style={isProxyRunning ? undefined : { background: 'var(--status-err)', boxShadow: 'none' }} />
                                     <span>
                                         {isProxyRunning 
                                             ? `Daemon Online on 127.0.0.1:${proxyPort || 17777} (${lastPingMs ? `${lastPingMs}ms` : '<1ms'} ping)` 
@@ -185,36 +186,36 @@ export default function ProxyDownloadModal({ isOpen, onClose }) {
                                     </span>
                                 </div>
                                 <button 
-                                    className="sankram-probe-btn" 
+                                    className="p-btn p-btn-sm" 
                                     onClick={handleProbe}
                                     disabled={isProbing}
                                     title="Check heartbeat probe"
                                 >
-                                    <RefreshCw size={12} className={isProbing ? 'animate-spin' : ''} />
+                                    <RefreshCw size={12} className={isProbing ? 'p-spin' : ''} />
                                     <span>Ping</span>
                                 </button>
                             </div>
 
-                            <p className="proxy-description-text">
+                            <p className="u-muted u-text-sm" style={{ lineHeight: 1.5, margin: 0 }}>
                                 Ultra-fast C reverse proxy & edge gateway (86k+ req/s, epoll/kqueue). Bypasses browser CORS constraints and unlocks native OS socket pooling.
                             </p>
 
                             {/* OS Selection Tabs */}
-                            <div className="sankram-os-selector">
+                            <div className="p-panel u-grid u-grid-3 u-gap-1" style={{ padding: 4 }}>
                                 <button 
-                                    className={`sankram-os-btn ${selectedOs === 'linux' ? 'active' : ''}`}
+                                    className={`p-btn p-btn-sm u-justify-center ${selectedOs === 'linux' ? 'p-btn-primary' : 'p-btn-ghost'}`}
                                     onClick={() => setSelectedOs('linux')}
                                 >
                                     Linux (x86_64)
                                 </button>
                                 <button 
-                                    className={`sankram-os-btn ${selectedOs === 'macos' ? 'active' : ''}`}
+                                    className={`p-btn p-btn-sm u-justify-center ${selectedOs === 'macos' ? 'p-btn-primary' : 'p-btn-ghost'}`}
                                     onClick={() => setSelectedOs('macos')}
                                 >
                                     macOS (arm64)
                                 </button>
                                 <button 
-                                    className={`sankram-os-btn ${selectedOs === 'windows' ? 'active' : ''}`}
+                                    className={`p-btn p-btn-sm u-justify-center ${selectedOs === 'windows' ? 'p-btn-primary' : 'p-btn-ghost'}`}
                                     onClick={() => setSelectedOs('windows')}
                                 >
                                     Windows (x86_64)
@@ -222,21 +223,21 @@ export default function ProxyDownloadModal({ isOpen, onClose }) {
                             </div>
 
                             {/* View Mode Tabs */}
-                            <div className="sankram-mode-tabs">
+                            <div className="u-flex u-gap-1 u-border-b">
                                 <button 
-                                    className={`sankram-mode-tab ${activeTab === 'quickstart' ? 'active' : ''}`}
+                                    className={`p-tab ${activeTab === 'quickstart' ? 'active' : ''}`}
                                     onClick={() => setActiveTab('quickstart')}
                                 >
                                     Download & Run
                                 </button>
                                 <button 
-                                    className={`sankram-mode-tab ${activeTab === 'commands' ? 'active' : ''}`}
+                                    className={`p-tab ${activeTab === 'commands' ? 'active' : ''}`}
                                     onClick={() => setActiveTab('commands')}
                                 >
                                     CLI Commands Matrix
                                 </button>
                                 <button 
-                                    className={`sankram-mode-tab ${activeTab === 'source' ? 'active' : ''}`}
+                                    className={`p-tab ${activeTab === 'source' ? 'active' : ''}`}
                                     onClick={() => setActiveTab('source')}
                                 >
                                     Build from Source
@@ -244,27 +245,28 @@ export default function ProxyDownloadModal({ isOpen, onClose }) {
                             </div>
 
                             {activeTab === 'quickstart' && (
-                                <div className="sankram-tab-panel">
-                                    <div className="sankram-download-card">
-                                        <div className="sankram-asset-meta">
-                                            <div className="sankram-asset-name">
-                                                <code>{currentAsset.name}</code>
+                                <div className="u-flex u-flex-col u-gap-3">
+                                    <div className="p-panel u-flex u-items-center u-justify-between u-gap-3 u-p-3">
+                                        <div className="u-flex u-flex-col u-gap-1 u-min-w-0">
+                                            <div className="u-flex u-items-center u-gap-2 u-flex-wrap">
+                                                <code className="u-mono u-text-xs t-text">{currentAsset.name}</code>
                                                 {currentAsset.size_formatted && (
-                                                    <span className="sankram-size-badge">{currentAsset.size_formatted}</span>
+                                                    <span className="p-pill p-pill-sm">{currentAsset.size_formatted}</span>
                                                 )}
                                             </div>
                                             {checksum && (
-                                                <div className="sankram-checksum-row">
-                                                    <ShieldCheck size={12} className="checksum-icon" />
-                                                    <span className="checksum-hash" title={checksum}>
+                                                <div className="u-flex u-items-center u-gap-1 u-text-xs u-muted u-mono">
+                                                    <ShieldCheck size={12} className="t-green" />
+                                                    <span title={checksum}>
                                                         sha256: {checksum.slice(0, 14)}...{checksum.slice(-8)}
                                                     </span>
                                                     <button 
-                                                        className="copy-sm-btn"
+                                                        className="p-btn p-btn-sm p-btn-ghost"
+                                                        style={{ padding: '2px 4px' }}
                                                         onClick={() => handleCopy(checksum, 'checksum')}
                                                         title="Copy SHA256 Checksum"
                                                     >
-                                                        {copiedIndex === 'checksum' ? <Check size={12} className="text-success" /> : <Copy size={12} />}
+                                                        {copiedIndex === 'checksum' ? <Check size={12} className="t-green" /> : <Copy size={12} />}
                                                     </button>
                                                 </div>
                                             )}
@@ -272,7 +274,8 @@ export default function ProxyDownloadModal({ isOpen, onClose }) {
 
                                         <a 
                                             href={currentAsset.browser_download_url} 
-                                            className="proxy-dl-btn" 
+                                            className="p-btn p-btn-sm p-btn-primary u-shrink-0" 
+                                            style={{ textDecoration: 'none' }}
                                             download
                                         >
                                             <Download size={14} />
@@ -281,17 +284,17 @@ export default function ProxyDownloadModal({ isOpen, onClose }) {
                                     </div>
 
                                     {/* OS Instructions */}
-                                    <div className="sankram-instruction-section">
-                                        <span className="sankram-section-label">Terminal Setup:</span>
+                                    <div className="u-flex u-flex-col u-gap-2">
+                                        <span className="p-label">Terminal Setup:</span>
                                         
                                         {selectedOs === 'linux' && (
-                                            <div className="sankram-code-block">
+                                            <div className="sankram-code-block p-panel">
                                                 <button 
-                                                    className="copy-code-btn"
+                                                    className="copy-code-btn p-btn p-btn-sm"
                                                     onClick={() => handleCopy(`tar -xzf ${currentAsset.name}\nchmod +x sankram\n./sankram -p 17777`, 'linux-cmd')}
                                                     title="Copy commands"
                                                 >
-                                                    {copiedIndex === 'linux-cmd' ? <Check size={13} className="text-success" /> : <Copy size={13} />}
+                                                    {copiedIndex === 'linux-cmd' ? <Check size={13} className="t-green" /> : <Copy size={13} />}
                                                 </button>
                                                 <code className="code-comment"># 1. Extract tarball</code>
                                                 <code>tar -xzf {currentAsset.name}</code>
@@ -303,13 +306,13 @@ export default function ProxyDownloadModal({ isOpen, onClose }) {
                                         )}
 
                                         {selectedOs === 'macos' && (
-                                            <div className="sankram-code-block">
+                                            <div className="sankram-code-block p-panel">
                                                 <button 
-                                                    className="copy-code-btn"
+                                                    className="copy-code-btn p-btn p-btn-sm"
                                                     onClick={() => handleCopy(`tar -xzf ${currentAsset.name}\nchmod +x sankram\n./sankram -p 17777`, 'mac-cmd')}
                                                     title="Copy commands"
                                                 >
-                                                    {copiedIndex === 'mac-cmd' ? <Check size={13} className="text-success" /> : <Copy size={13} />}
+                                                    {copiedIndex === 'mac-cmd' ? <Check size={13} className="t-green" /> : <Copy size={13} />}
                                                 </button>
                                                 <code className="code-comment"># 1. Extract tarball</code>
                                                 <code>tar -xzf {currentAsset.name}</code>
@@ -321,13 +324,13 @@ export default function ProxyDownloadModal({ isOpen, onClose }) {
                                         )}
 
                                         {selectedOs === 'windows' && (
-                                            <div className="sankram-code-block">
+                                            <div className="sankram-code-block p-panel">
                                                 <button 
-                                                    className="copy-code-btn"
+                                                    className="copy-code-btn p-btn p-btn-sm"
                                                     onClick={() => handleCopy(`Expand-Archive ${currentAsset.name} -DestinationPath .\n.\\sankram.exe -p 17777`, 'win-cmd')}
                                                     title="Copy commands"
                                                 >
-                                                    {copiedIndex === 'win-cmd' ? <Check size={13} className="text-success" /> : <Copy size={13} />}
+                                                    {copiedIndex === 'win-cmd' ? <Check size={13} className="t-green" /> : <Copy size={13} />}
                                                 </button>
                                                 <code className="code-comment"># 1. Extract ZIP in PowerShell or Explorer</code>
                                                 <code>Expand-Archive {currentAsset.name} -DestinationPath .\</code>
@@ -341,98 +344,94 @@ export default function ProxyDownloadModal({ isOpen, onClose }) {
 
                             {/* Tab Content: Commands */}
                             {activeTab === 'commands' && (
-                                <div className="sankram-tab-panel">
-                                    <div className="sankram-commands-list">
-                                        <div className="command-item">
-                                            <div className="command-title">Standard Proxy Mode (Default)</div>
-                                            <div className="command-snippet">
-                                                <code>{binCmd} -p 17777 -t 8</code>
-                                                <button className="copy-sm-btn" onClick={() => handleCopy(`${binCmd} -p 17777 -t 8`, 'cmd-1')}>
-                                                    {copiedIndex === 'cmd-1' ? <Check size={12} className="text-success" /> : <Copy size={12} />}
-                                                </button>
-                                            </div>
-                                            <small>Runs proxy on port 17777 using 8 worker reactors</small>
+                                <div className="u-flex u-flex-col u-gap-2">
+                                    <div className="p-panel u-p-3 u-flex u-flex-col u-gap-1">
+                                        <div className="u-text-xs u-semibold t-text">Standard Proxy Mode (Default)</div>
+                                        <div className="p-card u-flex u-items-center u-justify-between u-px-2 u-py-1">
+                                            <code className="u-mono u-text-xs t-brand">{binCmd} -p 17777 -t 8</code>
+                                            <button className="p-btn p-btn-sm p-btn-ghost" style={{ padding: '2px 4px' }} onClick={() => handleCopy(`${binCmd} -p 17777 -t 8`, 'cmd-1')}>
+                                                {copiedIndex === 'cmd-1' ? <Check size={12} className="t-green" /> : <Copy size={12} />}
+                                            </button>
                                         </div>
+                                        <small className="u-muted u-text-xs">Runs proxy on port 17777 using 8 worker reactors</small>
+                                    </div>
 
-                                        <div className="command-item">
-                                            <div className="command-title">Verbose / Debug Inspection</div>
-                                            <div className="command-snippet">
-                                                <code>{binCmd} -p 17777 -v</code>
-                                                <button className="copy-sm-btn" onClick={() => handleCopy(`${binCmd} -p 17777 -v`, 'cmd-2')}>
-                                                    {copiedIndex === 'cmd-2' ? <Check size={12} className="text-success" /> : <Copy size={12} />}
-                                                </button>
-                                            </div>
-                                            <small>Logs every HTTP header and TCP stream connection</small>
+                                    <div className="p-panel u-p-3 u-flex u-flex-col u-gap-1">
+                                        <div className="u-text-xs u-semibold t-text">Verbose / Debug Inspection</div>
+                                        <div className="p-card u-flex u-items-center u-justify-between u-px-2 u-py-1">
+                                            <code className="u-mono u-text-xs t-brand">{binCmd} -p 17777 -v</code>
+                                            <button className="p-btn p-btn-sm p-btn-ghost" style={{ padding: '2px 4px' }} onClick={() => handleCopy(`${binCmd} -p 17777 -v`, 'cmd-2')}>
+                                                {copiedIndex === 'cmd-2' ? <Check size={12} className="t-green" /> : <Copy size={12} />}
+                                            </button>
                                         </div>
+                                        <small className="u-muted u-text-xs">Logs every HTTP header and TCP stream connection</small>
+                                    </div>
 
-                                        <div className="command-item">
-                                            <div className="command-title">Stream Formatted Runtime Logs</div>
-                                            <div className="command-snippet">
-                                                <code>{binCmd} -m logs</code>
-                                                <button className="copy-sm-btn" onClick={() => handleCopy(`${binCmd} -m logs`, 'cmd-3')}>
-                                                    {copiedIndex === 'cmd-3' ? <Check size={12} className="text-success" /> : <Copy size={12} />}
-                                                </button>
-                                            </div>
-                                            <small>Displays live color-coded carousel access logs</small>
+                                    <div className="p-panel u-p-3 u-flex u-flex-col u-gap-1">
+                                        <div className="u-text-xs u-semibold t-text">Stream Formatted Runtime Logs</div>
+                                        <div className="p-card u-flex u-items-center u-justify-between u-px-2 u-py-1">
+                                            <code className="u-mono u-text-xs t-brand">{binCmd} -m logs</code>
+                                            <button className="p-btn p-btn-sm p-btn-ghost" style={{ padding: '2px 4px' }} onClick={() => handleCopy(`${binCmd} -m logs`, 'cmd-3')}>
+                                                {copiedIndex === 'cmd-3' ? <Check size={12} className="t-green" /> : <Copy size={12} />}
+                                            </button>
                                         </div>
+                                        <small className="u-muted u-text-xs">Displays live color-coded carousel access logs</small>
+                                    </div>
 
-                                        <div className="command-item">
-                                            <div className="command-title">Native C Multi-Threaded Stress Test</div>
-                                            <div className="command-snippet">
-                                                <code>{binCmd} -m stress -u &lt;url&gt; -c 100 -n 10000</code>
-                                                <button className="copy-sm-btn" onClick={() => handleCopy(`${binCmd} -m stress -u http://127.0.0.1:17777/?url=https://httpbin.org/get -c 100 -n 10000`, 'cmd-4')}>
-                                                    {copiedIndex === 'cmd-4' ? <Check size={12} className="text-success" /> : <Copy size={12} />}
-                                                </button>
-                                            </div>
-                                            <small>10,000 requests across 100 concurrent epoll/kqueue/WSAPoll workers</small>
+                                    <div className="p-panel u-p-3 u-flex u-flex-col u-gap-1">
+                                        <div className="u-text-xs u-semibold t-text">Native C Multi-Threaded Stress Test</div>
+                                        <div className="p-card u-flex u-items-center u-justify-between u-px-2 u-py-1">
+                                            <code className="u-mono u-text-xs t-brand">{binCmd} -m stress -u &lt;url&gt; -c 100 -n 10000</code>
+                                            <button className="p-btn p-btn-sm p-btn-ghost" style={{ padding: '2px 4px' }} onClick={() => handleCopy(`${binCmd} -m stress -u http://127.0.0.1:17777/?url=https://httpbin.org/get -c 100 -n 10000`, 'cmd-4')}>
+                                                {copiedIndex === 'cmd-4' ? <Check size={12} className="t-green" /> : <Copy size={12} />}
+                                            </button>
                                         </div>
+                                        <small className="u-muted u-text-xs">10,000 requests across 100 concurrent epoll/kqueue/WSAPoll workers</small>
                                     </div>
                                 </div>
                             )}
 
                             {/* Tab Content: Source */}
                             {activeTab === 'source' && (
-                                <div className="sankram-tab-panel">
-                                    <div className="sankram-source-card">
-                                        <div className="source-note">
-                                            <Cpu size={15} />
-                                            <span>
-                                                Zero external HTTP dependencies! Pure C with native epoll/kqueue. Compiles natively in ~2 seconds.
-                                            </span>
-                                        </div>
-                                        <div className="sankram-code-block">
-                                            <button 
-                                                className="copy-code-btn"
-                                                onClick={() => handleCopy('git clone https://github.com/MATRUNI/sankram.git\ncd sankram\nmake -j4\n./build/sankram -p 17777', 'source-cmd')}
-                                                title="Copy source build commands"
-                                            >
-                                                {copiedIndex === 'source-cmd' ? <Check size={13} className="text-success" /> : <Copy size={13} />}
-                                            </button>
-                                            <code className="code-comment"># 1. Clone official repository</code>
-                                            <code>git clone https://github.com/MATRUNI/sankram.git</code>
-                                            <code>cd sankram</code>
-                                            <code className="code-comment"># 2. Build standard (-O3) & compact (-Os) binaries</code>
-                                            <code>make -j4</code>
-                                            <code className="code-comment"># 3. Run compiled proxy</code>
-                                            <code>./build/sankram -p 17777</code>
-                                        </div>
+                                <div className="u-flex u-flex-col u-gap-3">
+                                    <div className="p-alert c-brand">
+                                        <Cpu size={15} className="u-shrink-0" />
+                                        <span>
+                                            Zero external HTTP dependencies! Pure C with native epoll/kqueue. Compiles natively in ~2 seconds.
+                                        </span>
+                                    </div>
+                                    <div className="sankram-code-block p-panel">
+                                        <button 
+                                            className="copy-code-btn p-btn p-btn-sm"
+                                            onClick={() => handleCopy('git clone https://github.com/MATRUNI/sankram.git\ncd sankram\nmake -j4\n./build/sankram -p 17777', 'source-cmd')}
+                                            title="Copy source build commands"
+                                        >
+                                            {copiedIndex === 'source-cmd' ? <Check size={13} className="t-green" /> : <Copy size={13} />}
+                                        </button>
+                                        <code className="code-comment"># 1. Clone official repository</code>
+                                        <code>git clone https://github.com/MATRUNI/sankram.git</code>
+                                        <code>cd sankram</code>
+                                        <code className="code-comment"># 2. Build standard (-O3) & compact (-Os) binaries</code>
+                                        <code>make -j4</code>
+                                        <code className="code-comment"># 3. Run compiled proxy</code>
+                                        <code>./build/sankram -p 17777</code>
                                     </div>
                                 </div>
                             )}
 
                             {/* Modal Footer with Powered By Sankram */}
-                            <div className="sankram-modal-footer">
+                            <div className="u-flex u-justify-between u-items-center u-border-t u-mt-2" style={{ paddingTop: 12 }}>
                                 <a 
                                     href="https://github.com/MATRUNI/sankram" 
                                     target="_blank" 
                                     rel="noreferrer" 
-                                    className="sankram-repo-link"
+                                    className="sankram-repo-link u-inline-flex u-items-center u-gap-1 u-text-xs u-muted"
                                 >
                                     <ExternalLink size={12} />
                                     <span>MATRUNI/sankram</span>
                                 </a>
-                                <div className="sankram-powered-badge">
-                                    <Zap size={11} className="sankram-powered-icon" />
+                                <div className="u-inline-flex u-items-center u-gap-1 u-text-xs u-muted">
+                                    <Zap size={11} className="t-brand" />
                                     <span>Powered by Sankram</span>
                                 </div>
                             </div>

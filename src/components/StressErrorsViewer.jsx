@@ -34,25 +34,25 @@ export default function StressErrorsViewer({ report, sampleErrors = [], failureC
 
   if (failureCount === 0 && sampleErrors.length === 0 && !rateLimitDetected) {
     return (
-      <div className="stress-empty-samples-view">
-        <TbCircleCheck size={36} style={{ color: '#49cc90' }} className="stress-empty-icon" />
-        <h3 style={{ color: '#49cc90' }}>Zero Errors Encountered!</h3>
-        <p>100% of benchmarked requests returned valid responses without timeouts, network drops, or rate limit penalties.</p>
+      <div className="p-empty u-flex u-flex-col u-items-center u-justify-center u-h-full">
+        <TbCircleCheck size={36} className="t-green u-mb-2" />
+        <h3 className="t-green u-text-base u-bold" style={{ margin: '0 0 6px 0' }}>Zero Errors Encountered!</h3>
+        <p className="u-muted u-text-xs" style={{ maxWidth: 420, margin: 0, lineHeight: 1.5 }}>100% of benchmarked requests returned valid responses without timeouts, network drops, or rate limit penalties.</p>
       </div>
     );
   }
 
   return (
-    <div className="stress-errors-viewer-container">
+    <div className="u-flex u-flex-col u-gap-3 u-p-4 u-scroll-y u-h-full">
       {/* Top Banner / Actions */}
-      <div className="stress-errors-header">
-        <div className="stress-errors-title-group">
-          <TbAlertTriangle size={20} className="stress-errors-main-icon" />
+      <div className="p-card u-flex u-justify-between u-items-center u-flex-wrap u-gap-3 u-p-4">
+        <div className="u-flex u-items-center u-gap-3">
+          <TbAlertTriangle size={20} style={{ color: 'var(--status-err)' }} />
           <div>
-            <h3 className="stress-errors-title">
+            <h3 className="u-text-sm u-bold t-text" style={{ margin: 0 }}>
               {failureCount.toLocaleString()} Failed / Dropped Requests Detected
             </h3>
-            <span className="stress-errors-subtitle">
+            <span className="u-text-xs u-muted">
               Detailed diagnostic log and failure root cause analysis
             </span>
           </div>
@@ -60,45 +60,45 @@ export default function StressErrorsViewer({ report, sampleErrors = [], failureC
 
         <button
           type="button"
-          className="stress-copy-report-btn"
+          className="p-btn p-btn-sm"
           onClick={handleCopyErrors}
           title="Copy error diagnostics JSON"
         >
-          {copied ? <TbCheck size={14} /> : <TbCopy size={14} />}
+          {copied ? <TbCheck size={14} className="t-green" /> : <TbCopy size={14} />}
           <span>{copied ? 'Copied Error JSON' : 'Export Errors'}</span>
         </button>
       </div>
 
       {/* Rate Limit Alert */}
       {rateLimitDetected && (
-        <div className="stress-rate-limit-alert">
-          <TbFlame size={20} />
+        <div className="p-alert c-warn">
+          <TbFlame size={20} className="u-shrink-0" />
           <div>
             <strong>HTTP 429 Rate Limiting Enforced:</strong>
-            <p>{rateLimitDetails || 'The target server rejected incoming requests due to rate limiting or DDoS protection.'}</p>
+            <p style={{ margin: '4px 0 0' }}>{rateLimitDetails || 'The target server rejected incoming requests due to rate limiting or DDoS protection.'}</p>
           </div>
         </div>
       )}
 
       {/* Grouped Error Signatures */}
       {errorBreakdown.length > 0 && (
-        <div className="stress-section-card">
-          <div className="stress-section-title">
+        <div className="p-card u-p-4 u-flex u-flex-col u-gap-3">
+          <div className="p-label u-flex u-items-center u-gap-2">
             <TbShieldExclamation size={16} />
             <span>ERROR ROOT CAUSES BREAKDOWN</span>
           </div>
-          <div className="stress-error-signatures-list">
+          <div className="p-list p-panel">
             {errorBreakdown.map((item, idx) => {
               const pct = totalRequests > 0 ? Math.round((item.count / totalRequests) * 100) : 0;
               return (
-                <div key={idx} className="stress-error-sig-item">
-                  <div className="stress-error-sig-left">
+                <div key={idx} className="p-row">
+                  <div className="u-flex u-items-center u-gap-2 u-min-w-0">
                     <span className="stress-error-sig-dot" />
-                    <span className="stress-error-sig-msg">{item.message}</span>
+                    <span className="u-mono u-text-xs t-text u-break-all">{item.message}</span>
                   </div>
-                  <div className="stress-error-sig-right">
-                    <span className="stress-error-sig-count">{item.count.toLocaleString()} occurrences</span>
-                    <span className="stress-error-sig-pct">({pct}%)</span>
+                  <div className="u-flex u-items-center u-gap-2 u-shrink-0 u-mono u-text-xs">
+                    <span className="u-bold t-text">{item.count.toLocaleString()} occurrences</span>
+                    <span className="u-muted">({pct}%)</span>
                   </div>
                 </div>
               );
@@ -109,16 +109,16 @@ export default function StressErrorsViewer({ report, sampleErrors = [], failureC
 
       {/* Sample Error Log Traces */}
       {sampleErrors.length > 0 && (
-        <div className="stress-section-card">
-          <div className="stress-section-title">
+        <div className="p-card u-p-4 u-flex u-flex-col u-gap-3">
+          <div className="p-label u-flex u-items-center u-gap-2">
             <TbServerOff size={16} />
             <span>SAMPLE FAILED REQUEST TRACES</span>
           </div>
-          <div className="stress-error-traces-list">
+          <div className="p-list p-panel">
             {sampleErrors.map((err, idx) => (
-              <div key={idx} className="stress-error-trace-row">
-                <span className="stress-error-trace-idx">Req #{err.index}</span>
-                <span className="stress-error-trace-msg">{err.message}</span>
+              <div key={idx} className="p-row u-mono u-text-xs">
+                <span className="p-pill p-pill-sm c-err u-shrink-0">Req #{err.index}</span>
+                <span className="t-text u-flex-1 u-break-all">{err.message}</span>
               </div>
             ))}
           </div>

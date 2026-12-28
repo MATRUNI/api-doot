@@ -168,7 +168,7 @@ function NavBar() {
                                 <span>{user.username}</span>
                             </>
                         ) : (
-                            <span className="login-label">Login</span>
+                            <span className="p-btn p-btn-sm p-btn-primary" style={{ padding: '4px 10px' }}>Login</span>
                         )}
                     </div>
                 </div>
@@ -218,54 +218,51 @@ function NavBar() {
         
         <AnimatePresence>
         {isSearchOpen && (
-            <div className="modal-backdrop" onClick={() => setIsSearchOpen(false)}>
+            <div className="p-modal-backdrop" onClick={() => setIsSearchOpen(false)}>
                 <motion.div 
-                    className="modal-surface search-modal-surface" 
+                    className="p-modal-surface u-flex u-flex-col" 
+                    style={{ maxWidth: 500, maxHeight: '85vh' }}
                     onClick={(e) => e.stopPropagation()}
                     initial={{ opacity: 0, scale: 0.95, y: 10 }}
                     animate={{ opacity: 1, scale: 1, y: 0 }}
                     exit={{ opacity: 0, scale: 0.95, y: 10 }}
                     transition={{ duration: 0.2, ease: "easeOut" }}
                 >
-                    <div className="modal-interior-content">
-                        <div className="config-header-row">
-                            <div className="config-title-group" style={{ flex: 1 }}>
-                                <Search size={18} className="config-brand-icon" />
-                                <input 
-                                    type="text" 
-                                    placeholder="Search documentation..." 
-                                    autoFocus
-                                    className="modal-input search-modal-input"
-                                    value={searchQuery}
-                                    onChange={(e) => setSearchQuery(e.target.value)}
-                                />
-                            </div>
-                            <button className="modal-close-corner-btn" onClick={() => setIsSearchOpen(false)} title="Close Panel (ESC)">
-                                <X size={16} />
-                                <span>ESC</span>
-                            </button>
+                    <div className="p-toolbar">
+                        <div className="u-flex u-items-center u-gap-2 u-flex-1 u-min-w-0">
+                            <Search size={18} className="t-brand u-shrink-0" />
+                            <input 
+                                type="text" 
+                                placeholder="Search documentation..." 
+                                autoFocus
+                                className="search-modal-input"
+                                value={searchQuery}
+                                onChange={(e) => setSearchQuery(e.target.value)}
+                            />
                         </div>
-                        
-                        {searchQuery && (
-                            <div className="shared-inbox-feed search-results-container">
-                                {searchResults.length > 0 ? (
-                                    searchResults.map(doc => (
-                                        <div key={doc.id} className="shared-item-card clickable-card" onClick={() => handleResultClick(doc.id)}>
-                                            <div className="shared-item-header">
-                                                <span className="shared-sender"><strong>{doc.title}</strong></span>
-                                            </div>
-                                            <div className="shared-item-message result-desc">{doc.description}</div>
-                                        </div>
-                                    ))
-                                ) : (
-                                    <div className="config-empty-state">
-                                        <Terminal size={24} className="config-empty-icon" />
-                                        <p>No results found for "{searchQuery}"</p>
-                                    </div>
-                                )}
-                            </div>
-                        )}
+                        <button type="button" className="p-btn p-btn-sm p-btn-danger" onClick={() => setIsSearchOpen(false)} title="Close Panel (ESC)">
+                            <X size={15} />
+                            <span>ESC</span>
+                        </button>
                     </div>
+                    
+                    {searchQuery && (
+                        <div className="u-flex u-flex-col u-gap-2 u-scroll-y u-p-4" style={{ maxHeight: 320 }}>
+                            {searchResults.length > 0 ? (
+                                searchResults.map(doc => (
+                                    <div key={doc.id} className="p-card p-card-hover u-p-3 u-flex u-flex-col u-gap-1 u-pointer" onClick={() => handleResultClick(doc.id)}>
+                                        <span className="u-text-sm u-semibold t-text">{doc.title}</span>
+                                        <span className="u-text-xs u-muted">{doc.description}</span>
+                                    </div>
+                                ))
+                            ) : (
+                                <div className="p-empty u-flex u-flex-col u-items-center u-gap-2">
+                                    <Terminal size={24} style={{ opacity: 0.5 }} />
+                                    <p style={{ margin: 0 }}>No results found for "{searchQuery}"</p>
+                                </div>
+                            )}
+                        </div>
+                    )}
                 </motion.div>
             </div>
         )}

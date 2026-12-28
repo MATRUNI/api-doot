@@ -463,10 +463,10 @@ function RequestBuilder({ scrollToResponse }) {
             }
           }}
         />
-        <div className="url-input-wrapper">
+        <div className="url-input-wrapper u-relative u-flex u-items-center u-flex-1">
             <input 
                 type="text" 
-                className="url-input" 
+                className="url-input u-w-full" 
                 placeholder="Enter request URL..."
                 value={url} 
                 onChange={(e) => setURL(e.target.value)}
@@ -474,7 +474,7 @@ function RequestBuilder({ scrollToResponse }) {
             {url && (
                 <button 
                     type="button" 
-                    className="url-clear-btn" 
+                    className="url-clear-btn u-flex u-items-center u-justify-center u-pointer" 
                     onClick={handleClearUrl}
                     title="Clear URL"
                 >
@@ -535,10 +535,10 @@ function RequestBuilder({ scrollToResponse }) {
       )}
       
       {activeTab !== "stress" && (
-        <div className={`action-button-group ${hasSharedIndicator ? 'has-indicator' : ''}`}>
+        <div className={`action-button-group u-flex u-items-center u-justify-end u-flex-wrap u-gap-2 ${hasSharedIndicator ? 'has-indicator' : ''}`}>
             <button 
                 type="button" 
-                className="code-btn" 
+                className={`p-btn p-btn-sm m-${String(method || 'GET').toLowerCase()}`} 
                 title="Generate Code Snippet" 
                 onClick={() => setCodeModalActive(true)}
             >
@@ -548,7 +548,7 @@ function RequestBuilder({ scrollToResponse }) {
             {user && (
                 <button 
                     type="button" 
-                    className="config-btn" 
+                    className="p-btn p-btn-sm c-config" 
                     title="Share your configuration with others." 
                     onClick={() => setModalActive(true)}
                 >

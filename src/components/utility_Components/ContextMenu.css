@@ -292,6 +292,16 @@
   }
 }
 
+body:has(.chat-workbench) .workspace-context-trigger-btn,
+body:has(.comm-shell-wrapper) .workspace-context-trigger-btn {
+  bottom: 84px !important;
+}
+
+body:has(.chat-workbench) .context-menu-container.bottom-right-anchor,
+body:has(.comm-shell-wrapper) .context-menu-container.bottom-right-anchor {
+  bottom: 130px !important;
+}
+
 @media (max-width: 768px) {
   .workspace-context-trigger-btn .btn-kbd {
     display: none;

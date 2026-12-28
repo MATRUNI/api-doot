@@ -18,12 +18,12 @@
 
 html.light-theme {
     --bg-color: #f4f4f5;
-    --card-bg: #ffffff; 
-    --border-color: #e4e4e7; 
-    --accent-color: #18181b; 
-    --brand-color: #7c3aed; 
+    --card-bg: #ffffff;
+    --border-color: #e4e4e7;
+    --accent-color: #18181b;
+    --brand-color: #7c3aed;
     --brand-green: #16a34a;
-    --code-json: #6366f1; 
+    --code-json: #6366f1;
     --text-main: #09090b;
     --text-muted: #71717a;
     --terminal-input: #f8f8fa;
@@ -31,17 +31,25 @@ html.light-theme {
     --scrollbar-thumb: #a855f7;
     --config-color: #d97706;
 }
+
+html {
+    overflow-x: clip;
+}
+
 html,
 body,
 #root {
     background-color: var(--bg-color);
     margin: 0;
+    touch-action: manipulation;
 }
+
 html.light-theme,
 html.light-theme body,
 html.light-theme #root {
     background-color: var(--bg-color, #f4f4f5);
 }
+
 body {
     padding-top: 80px;
     font-family: 'Geist', 'Inter', sans-serif;
@@ -57,12 +65,13 @@ body {
     background: var(--scrollbar-track);
     border-left: 1px solid var(--border-color);
 }
+
 ::-webkit-scrollbar-thumb {
     background: var(--scrollbar-thumb);
 }
 
 ::-webkit-scrollbar-thumb:hover {
-    background: #a855f7; 
+    background: #a855f7;
 }
 
 ::-webkit-scrollbar-thumb:active {
@@ -78,6 +87,7 @@ body {
     from {
         transform: rotate(0deg);
     }
+
     to {
         transform: rotate(360deg);
     }

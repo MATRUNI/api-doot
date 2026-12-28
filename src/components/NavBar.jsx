@@ -4,7 +4,7 @@ import '../style/NavBar.css';
 import { useLocation, useNavigate } from 'react-router-dom';
 import ThemeToggle from './ThemeToogle';
 import { UserContext } from '../context/UserContext';
-import { Search, X, Database, Book, Terminal, History, LogIn, User, MessageSquareCodeIcon, Minus, Square, Copy, Pin } from 'lucide-react';
+import { Search, X, Database, Book, Terminal, History, User, MessageSquareCodeIcon, Minus, Square, Copy, Pin } from 'lucide-react';
 import SteedIcon from './SteedIcon';
 import { SocketContext } from '../context/SocketContext';
 import { docsRegistry } from '../docs/index.js';
@@ -143,7 +143,7 @@ function NavBar() {
                 <button className={`btn ${activeBtn('/docs') ? 'active' : ""}`} onClick={() => navigate('/docs')} ><Book size={14}/> Docs</button>
                 <button className={`btn ${activeBtn('/console') ? 'active' : ""}`} onClick={() => navigate('/console')} ><History size={14}/> Console</button>
                 {user&&(<button className={`btn ${activeBtn('/chat') ? 'active' : ""}`} onClick={() => navigate('/chat')}><MessageSquareCodeIcon size={14}/>Chat</button>)}
-                <button className="btn fetch-trigger" onClick={() => { navigate('/fetch'); }}><Database size={14}/> Fetch Data</button>
+                <button className={`btn fetch-trigger ${activeBtn('/fetch') ? 'active' : ''}`} onClick={() => { navigate('/fetch'); }}><Database size={14}/> Fetch Data</button>
             </div>
 
             <div className="nav-group">
@@ -161,9 +161,15 @@ function NavBar() {
                     <Search className="search-icon" size={18} onClick={() => setIsSearchOpen(true)} />
                 </div>
                 <div id='profile-panel'>
-                    <div id='profile' onClick={handleProfileClick}>
-                        <div className="avatar">{user?<User/>:<LogIn size={17}/>}</div>
-                        <span>{user ? user.username : "Login"}</span>
+                    <div id='profile' className={!user ? 'is-guest' : ''} onClick={handleProfileClick}>
+                        {user ? (
+                            <>
+                                <div className="avatar"><User /></div>
+                                <span>{user.username}</span>
+                            </>
+                        ) : (
+                            <span className="login-label">Login</span>
+                        )}
                     </div>
                 </div>
             </div>

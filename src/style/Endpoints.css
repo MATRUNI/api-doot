@@ -491,42 +491,9 @@
   flex-direction: column;
 }
 
-.code-input, .code-output, .ghost-textarea {
-  font-family: 'Fira Code', monospace;
-  font-size: 13px;
-  line-height: 1.5;
-  outline: none;
-}
-
-.code-input, .code-output {
-  padding: 15px;
-  margin: 0;
-  white-space: pre-wrap;
-  overflow-wrap: break-word;
-}
-
-.code-output {
-  color: var(--code-json); 
-}
-
-.ghost-textarea {
-  width: 100%;
-  height: 100%;
-  background: transparent;
-  border: none;
-  color: var(--text-main); 
-  resize: none; 
-  box-sizing: border-box;
-  -webkit-appearance: none;
-  overflow-y: auto;
-  padding: 15px;
-}
-
-.ghost-textarea::-webkit-scrollbar,
 .editor-window::-webkit-scrollbar {
   width: 8px;
 }
-.ghost-textarea::-webkit-scrollbar-thumb,
 .editor-window::-webkit-scrollbar-thumb {
   background: var(--border-color);
   border-radius: 4px;
@@ -590,6 +557,33 @@
   border-bottom: 1px solid var(--border-color);
   padding: 1rem 0;
   text-align: center;
+}
+.kv-row.kv-row-with-req {
+  grid-template-columns: 36px minmax(0, 1fr) minmax(0, 1fr) 40px;
+}
+.kv-req-toggle {
+  background: transparent;
+  border: none;
+  border-right: 1px solid var(--border-color);
+  font-family: 'Fira Code', monospace;
+  font-size: 0.85rem;
+  font-weight: 800;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: color 0.15s ease, background-color 0.15s ease;
+}
+.kv-req-toggle.is-optional {
+  color: var(--text-muted);
+}
+.kv-req-toggle.is-optional:hover {
+  color: var(--text-main);
+  background: color-mix(in srgb, var(--text-main) 4%, transparent);
+}
+.kv-req-toggle.is-required {
+  color: var(--brand-color);
+  background: color-mix(in srgb, var(--brand-color) 10%, transparent);
 }
 .kv-row:hover{
   background-color: var(--card-bg);
@@ -756,7 +750,8 @@
   }
 
   .url-bar-group {
-    flex-direction: column;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
     background: transparent;
     border: none;
     gap: 8px;
@@ -779,7 +774,9 @@
   }
 
   .method-selector {
+    order: 2;
     width: 100%;
+    min-width: 0;
     flex: none;
   }
 
@@ -809,10 +806,13 @@
   }
 
   .url-input-wrapper {
+    grid-column: 1 / -1;
+    order: 1;
     width: 100%;
   }
 
   .send-button {
+    order: 3;
     width: 100%;
     border-radius: 8px !important;
     border: 1px solid var(--border-color) !important;
@@ -866,6 +866,9 @@
   .kv-row {
     grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) 36px;
     padding: 8px 0;
+  }
+  .kv-row.kv-row-with-req {
+    grid-template-columns: 32px minmax(0, 1fr) minmax(0, 1fr) 36px;
   }
   .kv-row input {
     padding: 8px 6px;

@@ -42,7 +42,7 @@
   display: flex;
   gap: 1rem;
   flex-direction: column;
-  padding: 40px;
+  padding: 30px;
 }
 
 .top-section {
@@ -199,6 +199,9 @@
     grid-column: span 1 !important
   }
   .huge-title {
-    font-size: 5rem;
+    font-size: 3rem;
+  }
+  .item-title {
+    font-size: 1rem;
   }
 }

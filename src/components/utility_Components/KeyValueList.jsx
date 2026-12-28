@@ -2,7 +2,7 @@ import { useContext } from "react";
 import { PlusSquare, Trash2, Copy, FileCode, FileText } from "lucide-react";
 import { ContextMenuContext } from "../../context/ContextMenuContext";
 
-export default function KeyValueList ({items=[],onChange, editable = true, showAddBtn = true, label = "Key & Value", addLable = "Add", emptyMessage="No items available" })
+export default function KeyValueList ({items=[],onChange, editable = true, showAddBtn = true, showRequiredToggle = false, label = "Key & Value", addLable = "Add", emptyMessage="No items available" })
 {
     const { openContextMenu, copyToClipboard } = useContext(ContextMenuContext);
 
@@ -12,7 +12,8 @@ export default function KeyValueList ({items=[],onChange, editable = true, showA
             ...items,
             {
                 key:"",
-                value:""
+                value:"",
+                ...(showRequiredToggle ? { required: false } : {})
             }
         ]);
     };
@@ -20,7 +21,7 @@ export default function KeyValueList ({items=[],onChange, editable = true, showA
     const insertItemBelow = (index) => {
         if (!onChange) return;
         const next = [...items];
-        next.splice(index + 1, 0, { key: "", value: "" });
+        next.splice(index + 1, 0, { key: "", value: "", ...(showRequiredToggle ? { required: false } : {}) });
         onChange(next);
     };
 
@@ -28,7 +29,11 @@ export default function KeyValueList ({items=[],onChange, editable = true, showA
         if (!onChange) return;
         const target = items[index];
         const next = [...items];
-        next.splice(index + 1, 0, { key: target?.key ?? "", value: target?.value ?? "" });
+        next.splice(index + 1, 0, {
+            key: target?.key ?? "",
+            value: target?.value ?? "",
+            ...(showRequiredToggle ? { required: Boolean(target?.required) } : {})
+        });
         onChange(next);
     };
 
@@ -87,6 +92,10 @@ export default function KeyValueList ({items=[],onChange, editable = true, showA
                     icon: PlusSquare,
                     onClick: () => insertItemBelow(index)
                 },
+                ...(showRequiredToggle ? [{
+                    label: item.required ? "Mark as Optional (?)" : "Mark as Required (!)",
+                    onClick: () => updateItem(index, 'required', !item.required)
+                }] : []),
                 { type: "separator" },
                 {
                     label: 'Copy "Key: Value"',
@@ -226,12 +235,23 @@ export default function KeyValueList ({items=[],onChange, editable = true, showA
         {items.length>0 ? (
             items.map((item, index) => (
                 <div 
-                  className="kv-row" 
+                  className={`kv-row ${editable && showRequiredToggle ? 'kv-row-with-req' : ''}`}
                   key={index}
                   onContextMenu={(e) => handleRowContextMenu(e, item, index)}
                 >
                   {editable ? 
                       (<>
+                          {showRequiredToggle && (
+                            <button
+                              type="button"
+                              className={`kv-req-toggle ${item.required ? 'is-required' : 'is-optional'}`}
+                              onClick={() => updateItem(index, 'required', !item.required)}
+                              title={item.required ? 'Required (!key) — click to mark optional' : 'Optional (?key) — click to mark required'}
+                              aria-label={item.required ? 'Required parameter' : 'Optional parameter'}
+                            >
+                              {item.required ? '!' : '?'}
+                            </button>
+                          )}
                           <input 
                           type="text" 
                           placeholder="Key" 

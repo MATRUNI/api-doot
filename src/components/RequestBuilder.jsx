@@ -509,6 +509,7 @@ function RequestBuilder({ scrollToResponse }) {
               }}
               editable={true}
               showAddBtn={true}
+              showRequiredToggle={true}
               label="Request Headers"
               addLable="Add Header"
               emptyMessage="No headers defined. Click add to begin."
@@ -526,6 +527,7 @@ function RequestBuilder({ scrollToResponse }) {
               }}
               editable={true}
               showAddBtn={true}
+              showRequiredToggle={true}
               label="Query Parameters"
               addLable="Add Parameter"
               emptyMessage="No query parameters defined. Click add to begin."

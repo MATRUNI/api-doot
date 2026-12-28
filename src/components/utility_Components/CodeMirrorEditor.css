@@ -42,6 +42,52 @@
   background: color-mix(in srgb, var(--brand-color, #3b82f6) 4%, transparent);
 }
 
+#code-editor .cm-dootfile-gutter {
+  width: 24px;
+  cursor: pointer;
+  user-select: none;
+}
+
+#code-editor .cm-dootfile-gutter .cm-gutterElement {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0 2px;
+}
+
+#code-editor .cm-doot-marker {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 16px;
+  height: 16px;
+  border-radius: 4px;
+  font-size: 11px;
+  font-weight: 800;
+  line-height: 1;
+  transition: transform 0.12s ease, background-color 0.12s ease, color 0.12s ease;
+}
+
+#code-editor .cm-doot-marker.is-plain {
+  color: var(--text-muted, #64748b);
+  opacity: 0.45;
+}
+
+#code-editor .cm-doot-marker.is-plain:hover {
+  opacity: 1;
+  background: color-mix(in srgb, var(--text-main, #e2e8f0) 10%, transparent);
+}
+
+#code-editor .cm-doot-marker.is-required {
+  color: #f59e0b;
+  background: rgba(245, 158, 11, 0.16);
+}
+
+#code-editor .cm-doot-marker.is-optional {
+  color: #38bdf8;
+  background: rgba(56, 189, 248, 0.14);
+}
+
 #code-editor .cm-search {
   display: flex;
   flex-wrap: wrap;

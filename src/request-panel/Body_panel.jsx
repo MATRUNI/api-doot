@@ -41,6 +41,7 @@ const Body_panel = forwardRef((props, ref) => {
 
     const { request, setRequest, contentTypeTemplates } = useContext(RequestContext);
     const [error, setError] = useState(null);
+    const [dootfileMode, setDootfileMode] = useState(false);
     const [contentType, setContentType] = useState(request.contentType || 'application/json');
     const isLocalChangeRef = useRef(false);
 
@@ -295,12 +296,32 @@ const Body_panel = forwardRef((props, ref) => {
             {error ? <><AlertTriangle size={14}/>Invalid</> : <><CheckCircle size={14}/>Valid</>}
           </span>
         </div>
-        <button onClick={handleSync} className='add-row-btn'><Sparkles size={15}/>Format</button>
+        <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+          {contentType === 'application/json' && (
+            <button
+              type="button"
+              onClick={() => setDootfileMode((prev) => !prev)}
+              className="add-row-btn"
+              title="Toggle ! (required) / ? (optional) gutter markers on JSON keys"
+              style={dootfileMode ? { borderColor: 'var(--brand-color)', color: 'var(--brand-color)' } : undefined}
+            >
+              <span style={{ fontFamily: 'monospace', fontWeight: 800 }}>!/?</span>
+              <span>Dootfile</span>
+            </button>
+          )}
+          <button onClick={handleSync} className='add-row-btn'><Sparkles size={15}/>Format</button>
+        </div>
       </div>
       
       <div className="editor-window">
         <div style={{ height: '100%', width: '100%' }} onBlur={handleSync}>
-          <CodeMirrorEditor value={localString} onChange={handleEditorChange} lang={getLangKey(contentType)} completions={dynamicCompletions}/>
+          <CodeMirrorEditor
+            value={localString}
+            onChange={handleEditorChange}
+            lang={getLangKey(contentType)}
+            enableDootfileGutter={dootfileMode}
+            completions={dynamicCompletions}
+          />
         </div>
         
         {error && (

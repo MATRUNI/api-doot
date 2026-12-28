@@ -116,12 +116,6 @@
   color: var(--text-main);
 }
 
-.config-item-endpoint {
-  font-size: 0.7rem;
-  color: var(--text-muted);
-  font-family: 'Fira Code', monospace;
-}
-
 .config-action-btn {
   background: transparent;
   border: 1px solid var(--border-color);

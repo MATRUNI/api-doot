@@ -142,10 +142,6 @@
   color: var(--brand-color);
 }
 
-.sent-badge {
-  color: #10b981 !important;
-}
-
 .shared-remaining-tag {
   display: flex;
   align-items: center;

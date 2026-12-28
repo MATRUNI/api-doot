@@ -338,10 +338,6 @@
     box-shadow: 0 0 12px rgba(168, 85, 247, 0.1);
 }
 
-.google-icon {
-    flex-shrink: 0;
-}
-
 /* Auth Divider Styling */
 .auth-divider {
     display: flex;

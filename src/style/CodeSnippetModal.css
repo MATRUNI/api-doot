@@ -72,45 +72,6 @@
   overflow: hidden;
 }
 
-.language-tabs {
-  display: flex;
-  overflow-x: auto;
-  border-bottom: 1px solid var(--border-color, #1a1a1a);
-  padding: 0 1rem;
-  background: rgba(255, 255, 255, 0.02);
-}
-
-.language-tabs::-webkit-scrollbar {
-  height: 4px;
-}
-
-.language-tabs::-webkit-scrollbar-thumb {
-  background: var(--border-color, #333);
-  border-radius: 4px;
-}
-
-.lang-tab {
-  background: transparent;
-  border: none;
-  color: var(--text-muted, #8b949e);
-  padding: 0.8rem 1rem;
-  font-size: 0.85rem;
-  font-weight: 500;
-  cursor: pointer;
-  white-space: nowrap;
-  border-bottom: 2px solid transparent;
-  transition: all 0.2s;
-}
-
-.lang-tab:hover {
-  color: var(--text-main, #c9d1d9);
-}
-
-.lang-tab.active {
-  color: var(--primary-color, #58a6ff);
-  border-bottom-color: var(--primary-color, #58a6ff);
-}
-
 .snippet-toolbar {
   padding: 0.8rem 1.5rem;
   border-bottom: 1px solid var(--border-color, #1a1a1a);

@@ -20,11 +20,10 @@ import CommMatrixShell from './components/socket/CommMatrixShell'
 import GlobalNotificationToast from './components/GlobalNotificationToast'
 import FloatingSharedIndicator from './components/FloatingSharedIndicator'
 import SharedInboxModal from './components/SharedInboxModal'
-import ProxyDownloadModal from './components/ProxyDownloadModal'
-import { ProxyContext } from './context/ProxyContext'
 import { Outlet } from 'react-router-dom';
 import { ShareContext } from './context/ShareContext'
 import Onboarding from './components/Onboarding'
+import CssPlayground from './components/CssPlayground'
 const router=new createBrowserRouter([
   {
     element:<AppLayout />,
@@ -75,6 +74,10 @@ const router=new createBrowserRouter([
         {
           path:'/profile',
           element:<UserProfileManifest/>
+        },
+        {
+          path:'/css-playground',
+          element:<CssPlayground/>
         },
         {
           path:'*',
@@ -152,6 +155,33 @@ function AppContent() {
     initAPIs()
   },[setAPIList,setUser])
 
+  useEffect(() => {
+    const vyom = typeof window !== 'undefined' ? window.vyom : null;
+    if (!vyom?.on) return;
+
+    const handleDeepLink = (payload) => {
+      const rawUrl = typeof payload === 'string' ? payload : payload?.url;
+      if (!rawUrl) return;
+      try {
+        const stripped = rawUrl.replace(/^[a-zA-Z][a-zA-Z0-9+.-]*:\/\//, '');
+        const qIdx = stripped.indexOf('?');
+        const hIdx = stripped.indexOf('#');
+        const cutIdx = qIdx >= 0 && hIdx >= 0 ? Math.min(qIdx, hIdx) : Math.max(qIdx, hIdx);
+        const pathPart = (cutIdx >= 0 ? stripped.slice(0, cutIdx) : stripped).replace(/^\/+/, '');
+        const suffix = cutIdx >= 0 ? stripped.slice(cutIdx) : '';
+        router.navigate(`/${pathPart}${suffix}`);
+      } catch {
+        // Ignore malformed deep links
+      }
+    };
+
+    const off = vyom.on('app:deep-link', handleDeepLink);
+    return () => {
+      if (typeof off === 'function') off();
+      else vyom.off?.('app:deep-link', handleDeepLink);
+    };
+  }, []);
+
   if(isBooting)
     return <StartBootLoader/>
   return <RouterProvider router={router}/>
@@ -160,7 +190,6 @@ import KernelTerminal from './components/terminal/KernelTerminal'
 
 function AppLayout() {
   const [isInboxOpen, setIsInboxOpen] = useState(false);
-  const { isProxyModalOpen, setIsProxyModalOpen } = useContext(ProxyContext);
 
   return (
     <>
@@ -177,11 +206,6 @@ function AppLayout() {
       <SharedInboxModal
         isOpen={isInboxOpen}
         onClose={() => setIsInboxOpen(false)}
-      />
-
-      <ProxyDownloadModal
-        isOpen={isProxyModalOpen}
-        onClose={() => setIsProxyModalOpen(false)}
       />
     </>
   );

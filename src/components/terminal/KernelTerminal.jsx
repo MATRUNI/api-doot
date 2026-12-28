@@ -583,14 +583,14 @@ export default function KernelTerminal() {
 
           {/* 1. Terminal Topbar with Authentic Traffic Lights & Window Dragging */}
           <div 
-            className={`terminal-header-bar ${terminalViewMode === 'hud' ? 'is-hud-header' : ''}`}
+            className={`terminal-header-bar t-bg u-flex u-items-center u-justify-between u-border-b u-select-none ${terminalViewMode === 'hud' ? 'is-hud-header' : ''}`}
             onMouseDown={handleHudDragStart}
             onTouchStart={handleHudDragStart}
             onDoubleClick={handleHeaderDoubleClick}
             title={terminalViewMode === 'hud' ? 'Click and drag to move window (Double-click to toggle maximize)' : undefined}
           >
-            <div className="header-left">
-              <div className="terminal-traffic-lights">
+            <div className="u-flex u-items-center u-gap-2">
+              <div className="u-flex u-items-center u-gap-1" style={{ marginRight: 6 }}>
                 <button 
                   className="traffic-dot dot-close" 
                   onClick={closeTerminal} 
@@ -617,26 +617,26 @@ export default function KernelTerminal() {
                 />
               </div>
 
-              <div className="terminal-session-title">
-                <TerminalIcon size={13} className="terminal-brand-icon" />
-                <span className="session-user">{user?`${user.username}@api-doot`:'operator@api-doot'}</span>
-                <span className="session-sep">:</span>
+              <div className="u-flex u-items-center u-gap-1 u-mono u-text-xs u-semibold t-text">
+                <TerminalIcon size={13} className="t-brand" />
+                <span className="t-green">{user?`${user.username}@api-doot`:'operator@api-doot'}</span>
+                <span className="u-muted">:</span>
                 <span className="session-path">~</span>
-                <span className="version-tag">(kernel-v1.5)</span>
+                <span className="u-muted" style={{ fontSize: '0.7rem', marginLeft: 2 }}>(kernel-v1.5)</span>
               </div>
             </div>
 
-            <div className="header-right">
-              <div className="target-tab-badge" title="Active Request Builder Target">
+            <div className="u-flex u-items-center u-gap-2">
+              <div className="p-pill p-pill-sm" title="Active Request Builder Target">
                 <Layers size={11} />
                 <span>TARGET: {method || 'GET'} {url ? url.replace(/^https?:\/\//, '').slice(0, 26) : 'Active Tab'}</span>
               </div>
 
-              <span className="shortcut-pill" title="Toggle via shortcut">Ctrl + `</span>
+              <span className="p-pill p-pill-sm" title="Toggle via shortcut">Ctrl + `</span>
               
               {terminalViewMode === 'drawer' && (
                 <button 
-                  className="terminal-ctrl-btn" 
+                  className="p-btn p-btn-icon p-btn-ghost" 
                   onClick={() => setTerminalHeight(prev => prev > 480 ? 300 : Math.min(window.innerHeight - 80, 640))}
                   title={terminalHeight > 480 ? "Collapse Height" : "Expand Height"}
                 >
@@ -645,7 +645,7 @@ export default function KernelTerminal() {
               )}
 
               <button 
-                className={`terminal-ctrl-btn ${showSuggestions ? 'active-glow' : ''}`}
+                className={`p-btn p-btn-icon p-btn-ghost ${showSuggestions ? 'c-brand' : ''}`}
                 onClick={toggleSuggestions}
                 title={showSuggestions ? "Hide Suggestions Bar" : "Show Suggestions Bar"}
               >
@@ -653,27 +653,27 @@ export default function KernelTerminal() {
               </button>
 
               <button 
-                className="terminal-ctrl-btn" 
+                className="p-btn p-btn-icon p-btn-ghost" 
                 onClick={() => setTerminalViewMode(prev => prev === 'drawer' ? 'hud' : 'drawer')}
                 title={terminalViewMode === 'drawer' ? 'Switch to Floating Window' : 'Dock to Bottom'}
               >
                 <Layers size={13} />
               </button>
 
-              <button className="terminal-ctrl-btn" onClick={clearTerminalLogs} title="Clear Screen (clear)" disabled={isExecuting}>
+              <button className="p-btn p-btn-icon p-btn-ghost" onClick={clearTerminalLogs} title="Clear Screen (clear)" disabled={isExecuting}>
                 <Trash2 size={13} />
               </button>
 
-              <button className="terminal-ctrl-btn close-btn" onClick={closeTerminal} title="Dismiss Terminal (Esc)">
+              <button className="p-btn p-btn-icon p-btn-danger" onClick={closeTerminal} title="Dismiss Terminal (Esc)">
                 <X size={14} />
               </button>
             </div>
           </div>
 
           {/* 2. Authentic Continuous Terminal Canvas (Messages Stream) */}
-          <div className="terminal-log-viewport" ref={logContainerRef} onClick={handleViewportClick}>
+          <div className="terminal-log-viewport t-input u-flex-1 u-scroll-y u-flex u-flex-col u-gap-2" ref={logContainerRef} onClick={handleViewportClick}>
             {terminalLogs.map((log) => (
-              <div key={log.id} className={`terminal-log-row type-${log.type}`}>
+              <div key={log.id} className={`terminal-log-row u-flex u-flex-col type-${log.type}`}>
                 {log.type === 'command' ? (
                   <div className="command-stream-line">
                     <span className="terminal-prompt-glyph">
@@ -682,26 +682,26 @@ export default function KernelTerminal() {
                       <span className="prompt-dir">~</span>
                       <span className="prompt-symbol">$</span>
                     </span>
-                    <span className="command-stream-text">{log.text}</span>
+                    <span className="command-stream-text t-text u-semibold">{log.text}</span>
                   </div>
                 ) : log.type === 'suggestion' ? (
-                  <div className="log-suggestion-card">
-                    <div className="log-prefix">
-                      <Sparkles size={12} className="log-icon suggestion-icon" />
-                      <span className="suggestion-badge">COMMAND MATRIX & ROUTING</span>
-                      <span className="log-time">{log.timestamp}</span>
+                  <div className="log-suggestion-card u-flex u-flex-col u-gap-1">
+                    <div className="u-flex u-items-center u-gap-1 u-muted" style={{ fontSize: '0.7rem', marginBottom: 2 }}>
+                      <Sparkles size={12} className="t-brand" />
+                      <span className="suggestion-badge t-brand">COMMAND MATRIX & ROUTING</span>
+                      <span>{log.timestamp}</span>
                     </div>
-                    <pre className="log-content suggestion-content">{log.text}</pre>
+                    <pre className="log-content">{log.text}</pre>
                   </div>
                 ) : (
-                  <div className="log-output-block">
+                  <div className="u-flex u-flex-col" style={{ gap: 3, paddingLeft: 2 }}>
                     {log.type !== 'system' && (
-                      <div className="log-prefix">
-                        {log.type === 'success' && <CheckCircle2 size={12} className="log-icon success-icon" />}
-                        {log.type === 'error' && <AlertTriangle size={12} className="log-icon error-icon" />}
-                        {log.type === 'telemetry' && <Zap size={12} className="log-icon telemetry-icon" />}
-                        {log.type === 'info' && <Info size={12} className="log-icon info-icon" />}
-                        <span className="log-time">{log.timestamp}</span>
+                      <div className="u-flex u-items-center u-gap-1 u-muted" style={{ fontSize: '0.7rem', marginBottom: 2 }}>
+                        {log.type === 'success' && <CheckCircle2 size={12} className="t-green" />}
+                        {log.type === 'error' && <AlertTriangle size={12} style={{ color: 'var(--status-err)' }} />}
+                        {log.type === 'telemetry' && <Zap size={12} className="telemetry-icon" />}
+                        {log.type === 'info' && <Info size={12} className="u-muted" />}
+                        <span>{log.timestamp}</span>
                       </div>
                     )}
                     <pre className="log-content">{log.text}</pre>
@@ -737,12 +737,12 @@ export default function KernelTerminal() {
 
           {/* 3. Dedicated Bottom Suggestions Dock (Clearly Separated from Message Stream) */}
           {showSuggestions && (
-            <div className="terminal-suggestions-section">
-              <div className="suggestions-header">
-                <Sparkles size={11} className="suggestions-sparkle-icon" />
-                <span className="chips-label">SUGGESTIONS:</span>
+            <div className="terminal-suggestions-section t-bg u-flex u-items-center u-gap-2 u-border-t u-shrink-0 u-select-none">
+              <div className="u-flex u-items-center u-gap-1 u-shrink-0">
+                <Sparkles size={11} className="t-brand" />
+                <span className="p-label" style={{ fontSize: '0.65rem' }}>SUGGESTIONS:</span>
               </div>
-              <div className="suggestions-scroll">
+              <div className="suggestions-scroll u-flex u-items-center u-gap-1 u-flex-1">
                 <button className="chip" onClick={() => setPromptChip('tab list')} disabled={isExecuting}>
                   <Layers size={10} style={{ marginRight: 4 }} />
                   tab list
@@ -789,14 +789,14 @@ export default function KernelTerminal() {
           )}
 
           {/* 4. Terminal Minimal Monospace Footer */}
-          <div className={`terminal-footer-status ${isExecuting ? 'is-executing' : ''}`}>
+          <div className={`terminal-footer-status t-bg u-flex u-items-center u-justify-between u-border-t u-muted u-select-none ${isExecuting ? 'is-executing' : ''}`}>
             {isExecuting ? (
               <>
-                <span className="footer-busy-indicator">
+                <span className="footer-busy-indicator t-brand">
                   <Zap size={11} className="footer-busy-icon" />
                   Request in-flight (waiting for response stream)...
                 </span>
-                <span className="sec-tag">
+                <span className="u-inline-flex u-items-center t-green">
                   <ShieldCheck size={12} style={{ marginRight: 4 }} />
                   Foreground Job
                 </span>
@@ -807,7 +807,7 @@ export default function KernelTerminal() {
                 <span>[Shift+Enter] Multiline</span>
                 <span>[Tab / Arrows] Autocomplete</span>
                 <span>[Ctrl + `] Toggle CLI</span>
-                <span className="sec-tag">
+                <span className="u-inline-flex u-items-center t-green">
                   <ShieldCheck size={12} style={{ marginRight: 4 }} />
                   Modeless Shell
                 </span>

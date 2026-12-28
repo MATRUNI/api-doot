@@ -224,15 +224,15 @@ function ChatComponent() {
         </div>
 
         {/* Core Controls Row */}
-        <div className="chat-action-container">
+        <div className="u-flex u-gap-2">
           <button 
-            className="add-row-btn chat-btn-guide" 
+            className="p-btn p-btn-sm u-flex-1 u-justify-center" 
             onClick={() => executeSystemCommand('/help')}
           >
             <HelpCircle size={14} /> Guide
           </button>
           <button 
-            className="add-row-btn chat-btn-clear" 
+            className="p-btn p-btn-sm p-btn-danger u-flex-1 u-justify-center" 
             disabled={messages.length === 0}
             onClick={() => executeSystemCommand('/clear')}
           >
@@ -270,11 +270,14 @@ function ChatComponent() {
         </header>
 
         {/* Dynamic Feed Window */}
-        <section className="chat-feed">
+        <section className="chat-feed u-flex-1 u-scroll-y u-flex u-flex-col u-gap-3">
           {messages.length === 0 ? (
-            <div className="chat-empty-state">
-              <span className="chat-empty-prompt">&gt;</span> 
-              STREAM IDLE. Enter text messages or <code className="chat-empty-highlight">/help</code>...
+            <div className="p-empty u-flex u-items-center u-justify-center u-h-full">
+              <span>
+                <span className="t-brand u-bold">&gt;</span>{' '}
+                STREAM IDLE. Enter text messages or{' '}
+                <code className="p-code t-brand" style={{ whiteSpace: 'nowrap' }}>/help</code>...
+              </span>
             </div>
           ) : (
             messages.map((msg, index) => {

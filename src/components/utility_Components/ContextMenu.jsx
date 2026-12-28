@@ -33,6 +33,11 @@ export const ContextMenu = ({ isOpen, position, onClose, items = [], onShowPill,
       onClose();
     };
 
+    const handleWindowScroll = (e) => {
+      if (e.target instanceof Element && e.target.closest('.context-menu-container')) return;
+      onClose();
+    };
+
     const handleKeyDown = (e) => {
       if (e.key === 'Escape') {
         e.preventDefault();
@@ -129,7 +134,7 @@ export const ContextMenu = ({ isOpen, position, onClose, items = [], onShowPill,
       window.addEventListener('contextmenu', handleOutsideClick, true);
       window.addEventListener('keydown', handleKeyDown, true);
       if (!isBottomRight) {
-        window.addEventListener('scroll', onClose, true);
+        window.addEventListener('scroll', handleWindowScroll, true);
       }
     }, 50);
 
@@ -139,7 +144,7 @@ export const ContextMenu = ({ isOpen, position, onClose, items = [], onShowPill,
       window.removeEventListener('contextmenu', handleOutsideClick, true);
       window.removeEventListener('keydown', handleKeyDown, true);
       if (!isBottomRight) {
-        window.removeEventListener('scroll', onClose, true);
+        window.removeEventListener('scroll', handleWindowScroll, true);
       }
     };
   }, [isOpen, onClose, activeIndex, activeSubmenu, activeSubmenuIndex, items, onShowPill, anchor]);
@@ -187,7 +192,12 @@ export const ContextMenu = ({ isOpen, position, onClose, items = [], onShowPill,
       >
         <motion.div
           className="context-menu-surface"
-          style={{ transformOrigin: mainTransformOrigin }}
+          style={{
+            transformOrigin: mainTransformOrigin,
+            ...(!isBottomRight
+              ? { maxHeight: `${Math.max(160, window.innerHeight - constrainedY - 12)}px` }
+              : {}),
+          }}
           initial={{
             opacity: 0,
             scale: 0.95,

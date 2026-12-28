@@ -101,36 +101,36 @@ export default function StressTelemetryViewer({ onSelectTab }) {
   const statusEntries = Object.entries(statusCounts || {}).sort((a, b) => b[1] - a[1]);
 
   return (
-    <div className="stress-telemetry-container">
+    <div className="u-flex u-flex-col u-gap-4 u-p-4 u-scroll-y u-h-full">
       {/* Top Telemetry Header */}
-      <div className="stress-telemetry-header">
-        <div className="stress-status-indicator">
+      <div className="u-flex u-justify-between u-items-center u-flex-wrap u-gap-2">
+        <div className="u-flex u-items-center u-gap-3">
           {isRunning ? (
-            <div className="stress-status-pill running">
-              <span className="stress-pulse-dot" />
+            <div className="p-pill p-pill-sm c-brand">
+              <span className="p-pulse-dot" />
               <span>RUNNING BENCHMARK</span>
             </div>
           ) : isFinished ? (
-            <div className={`stress-status-pill ${aborted ? 'aborted' : 'completed'}`}>
-              {aborted ? <TbAlertTriangle size={15} /> : <TbCircleCheck size={15} />}
+            <div className={`p-pill p-pill-sm ${aborted ? 'c-err' : 'c-ok'}`}>
+              {aborted ? <TbAlertTriangle size={14} /> : <TbCircleCheck size={14} />}
               <span>{aborted ? 'BENCHMARK ABORTED' : 'BENCHMARK COMPLETED'}</span>
             </div>
           ) : (
-            <div className="stress-status-pill idle">
-              <TbActivity size={15} />
+            <div className="p-pill p-pill-sm">
+              <TbActivity size={14} />
               <span>STRESS ENGINE READY</span>
             </div>
           )}
-          <span className="stress-elapsed-timer">
+          <span className="u-flex u-items-center u-gap-1 u-mono u-text-xs u-muted">
             <TbClock size={14} /> {formatMs(finalReport?.elapsedMs || elapsedMs)}
           </span>
         </div>
 
-        <div className="stress-header-actions">
+        <div className="u-flex u-items-center u-gap-2">
           {isRunning ? (
             <button
               type="button"
-              className="stress-abort-sm-btn"
+              className="p-btn p-btn-sm p-btn-danger"
               onClick={abortStressTest}
               title="Abort ongoing stress test"
             >
@@ -140,11 +140,11 @@ export default function StressTelemetryViewer({ onSelectTab }) {
           ) : hasStarted ? (
             <button
               type="button"
-              className="stress-copy-report-btn"
+              className="p-btn p-btn-sm"
               onClick={handleCopyReport}
               title="Copy benchmark telemetry JSON"
             >
-              {copied ? <TbCheck size={14} /> : <TbCopy size={14} />}
+              {copied ? <TbCheck size={14} className="t-green" /> : <TbCopy size={14} />}
               <span>{copied ? 'Copied JSON' : 'Export Report'}</span>
             </button>
           ) : null}
@@ -152,56 +152,56 @@ export default function StressTelemetryViewer({ onSelectTab }) {
       </div>
 
       {/* Hero Metrics Row */}
-      <div className="stress-hero-grid">
-        <div className="stress-hero-card rps-card">
-          <div className="stress-hero-icon">
+      <div className="stress-hero-grid u-grid u-gap-3">
+        <div className="stress-hero-card p-card u-flex u-items-center u-gap-3 u-p-4">
+          <div className="stress-hero-icon t-brand">
             <TbGauge size={22} />
           </div>
-          <div className="stress-hero-content">
-            <div className="stress-hero-label">THROUGHPUT</div>
-            <div className="stress-hero-value">
+          <div className="u-min-w-0">
+            <div className="p-label">THROUGHPUT</div>
+            <div className="stress-hero-value u-mono u-bold t-text">
               {finalReport ? finalReport.throughputRps : currentRps}
-              <span className="stress-hero-unit">req/sec</span>
+              <span className="u-text-xs u-muted" style={{ fontWeight: 400, marginLeft: 4 }}>req/sec</span>
             </div>
           </div>
         </div>
 
-        <div className="stress-hero-card duration-card">
-          <div className="stress-hero-icon">
+        <div className="stress-hero-card p-card u-flex u-items-center u-gap-3 u-p-4">
+          <div className="stress-hero-icon t-brand">
             <TbClock size={22} />
           </div>
-          <div className="stress-hero-content">
-            <div className="stress-hero-label">{finalReport ? 'TOTAL DURATION' : 'ELAPSED TIME'}</div>
-            <div className="stress-hero-value">
+          <div className="u-min-w-0">
+            <div className="p-label">{finalReport ? 'TOTAL DURATION' : 'ELAPSED TIME'}</div>
+            <div className="stress-hero-value u-mono u-bold t-text">
               {formatMs(finalReport?.elapsedMs || elapsedMs)}
             </div>
           </div>
         </div>
 
-        <div className="stress-hero-card workers-card">
-          <div className="stress-hero-icon">
+        <div className="stress-hero-card p-card u-flex u-items-center u-gap-3 u-p-4">
+          <div className="stress-hero-icon t-brand">
             <TbServer size={22} />
           </div>
-          <div className="stress-hero-content">
-            <div className="stress-hero-label">CONCURRENCY</div>
-            <div className="stress-hero-value">
+          <div className="u-min-w-0">
+            <div className="p-label">CONCURRENCY</div>
+            <div className="stress-hero-value u-mono u-bold t-text">
               {isRunning ? inFlight : (finalReport?.concurrency || stressConfig.concurrency)}
-              <span className="stress-hero-unit">
+              <span className="u-text-xs u-muted" style={{ fontWeight: 400, marginLeft: 4 }}>
                 {isRunning ? `/ ${stressConfig.concurrency} active` : (stressConfig.concurrency === 1 ? 'serial' : 'workers')}
               </span>
             </div>
           </div>
         </div>
 
-        <div className="stress-hero-card latency-card">
-          <div className="stress-hero-icon">
+        <div className="stress-hero-card p-card u-flex u-items-center u-gap-3 u-p-4">
+          <div className="stress-hero-icon t-brand">
             <TbTrendingUp size={22} />
           </div>
-          <div className="stress-hero-content">
-            <div className="stress-hero-label">{finalReport ? 'AVERAGE LATENCY' : 'LAST LATENCY'}</div>
-            <div className="stress-hero-value">
+          <div className="u-min-w-0">
+            <div className="p-label">{finalReport ? 'AVERAGE LATENCY' : 'LAST LATENCY'}</div>
+            <div className="stress-hero-value u-mono u-bold t-text">
               {finalReport ? finalReport.latencies?.avg : lastLatency}
-              <span className="stress-hero-unit">ms</span>
+              <span className="u-text-xs u-muted" style={{ fontWeight: 400, marginLeft: 4 }}>ms</span>
             </div>
           </div>
         </div>
@@ -209,25 +209,25 @@ export default function StressTelemetryViewer({ onSelectTab }) {
 
       {/* Captured Sample Response Quick Card */}
       {sampleRes && (
-        <div className="stress-sample-quickcard">
-          <div className="stress-sample-quickcard-header">
-            <div className="stress-sample-quickcard-title">
-              <TbFileCode size={18} className="stress-quickcard-icon" />
-              <span className="stress-quickcard-heading">CAPTURED SAMPLE RESPONSE</span>
-              <span className={`stress-quickcard-status ${sampleRes.status >= 200 && sampleRes.status < 300 ? 'success' : sampleRes.status >= 400 ? 'warning' : 'info'}`}>
+        <div className="p-card u-p-4 u-flex u-flex-col u-gap-3">
+          <div className="u-flex u-justify-between u-items-center u-flex-wrap u-gap-2">
+            <div className="u-flex u-items-center u-gap-2 u-flex-wrap">
+              <TbFileCode size={18} className="t-brand" />
+              <span className="p-label">CAPTURED SAMPLE RESPONSE</span>
+              <span className={`p-pill p-pill-sm ${sampleRes.status >= 200 && sampleRes.status < 300 ? 'c-ok' : sampleRes.status >= 400 ? 'c-warn' : 'c-info'}`}>
                 {sampleRes.status}
               </span>
-              <span className="stress-quickcard-meta">
+              <span className="u-flex u-items-center u-gap-1 u-mono u-text-xs u-muted">
                 <TbClock size={13} /> {sampleRes.time || 0}ms
               </span>
-              <span className="stress-quickcard-meta">
-                {sampleRes.length ? `${sampleRes.length} bytes` : ''}
-              </span>
+              {sampleRes.length ? (
+                <span className="u-mono u-text-xs u-muted">{sampleRes.length} bytes</span>
+              ) : null}
             </div>
-            <div className="stress-sample-quickcard-actions">
+            <div className="u-flex u-items-center u-gap-2 u-flex-wrap">
               <button
                 type="button"
-                className="stress-quickcard-btn primary"
+                className="p-btn p-btn-sm p-btn-primary"
                 onClick={() => onSelectTab && onSelectTab('body')}
                 title="Inspect full formatted response in CodeMirror"
               >
@@ -236,7 +236,7 @@ export default function StressTelemetryViewer({ onSelectTab }) {
               </button>
               <button
                 type="button"
-                className="stress-quickcard-btn"
+                className="p-btn p-btn-sm"
                 onClick={() => onSelectTab && onSelectTab('headers')}
                 title="View response headers"
               >
@@ -246,7 +246,7 @@ export default function StressTelemetryViewer({ onSelectTab }) {
               {storedResponses && storedResponses.length > 0 && (
                 <button
                   type="button"
-                  className="stress-quickcard-btn"
+                  className="p-btn p-btn-sm"
                   onClick={() => onSelectTab && onSelectTab('samples')}
                   title="View individual request samples"
                 >
@@ -256,8 +256,8 @@ export default function StressTelemetryViewer({ onSelectTab }) {
               )}
             </div>
           </div>
-          <div className="stress-sample-preview-box">
-            <pre className="stress-sample-code-preview">
+          <div className="p-panel u-p-3 u-scroll-x">
+            <pre className="u-mono u-text-xs t-code" style={{ margin: 0, maxHeight: 160, overflowY: 'auto' }}>
               {typeof sampleRes.data === 'object'
                 ? JSON.stringify(sampleRes.data, null, 2).slice(0, 360) + (JSON.stringify(sampleRes.data).length > 360 ? '\n... (Click "Inspect Full Body" for complete response)' : '')
                 : String(sampleRes.data || '').slice(0, 360) + (String(sampleRes.data || '').length > 360 ? '\n... (Click "Inspect Full Body" for complete response)' : '')}
@@ -267,12 +267,12 @@ export default function StressTelemetryViewer({ onSelectTab }) {
       )}
 
       {/* Progress Section */}
-      <div className="stress-progress-box">
-        <div className="stress-progress-labels">
-          <span className="stress-progress-count">
+      <div className="p-card u-p-4 u-flex u-flex-col u-gap-2">
+        <div className="u-flex u-justify-between u-items-center u-mono u-text-xs">
+          <span className="u-bold t-text">
             {completed.toLocaleString()} / {total.toLocaleString()} Requests
           </span>
-          <span className="stress-progress-percent">{percent}%</span>
+          <span className="u-bold t-brand">{percent}%</span>
         </div>
         <div className="stress-progress-track">
           <div 
@@ -291,64 +291,64 @@ export default function StressTelemetryViewer({ onSelectTab }) {
             title={`5xx / Failures: ${count5xx.toLocaleString()}`}
           />
         </div>
-        <div className="stress-sub-counters">
-          <span className="stress-sub-pill success" title="2xx and 3xx Successful responses">
+        <div className="u-flex u-flex-wrap u-gap-2">
+          <span className="p-pill p-pill-sm c-ok" title="2xx and 3xx Successful responses">
             ● {count2xx.toLocaleString()} Success
           </span>
           {count4xx > 0 && (
-            <span className="stress-sub-pill warning" title="4xx Client error responses (400, 401, 403, 404, 429, etc.)">
+            <span className="p-pill p-pill-sm c-warn" title="4xx Client error responses (400, 401, 403, 404, 429, etc.)">
               ● {count4xx.toLocaleString()} Client Errors (4xx)
             </span>
           )}
           {count5xx > 0 && (
-            <span className="stress-sub-pill failure" title="5xx Server errors, drops, or timeouts">
+            <span className="p-pill p-pill-sm c-err" title="5xx Server errors, drops, or timeouts">
               ● {count5xx.toLocaleString()} Server Errors (5xx)
             </span>
           )}
-          <span className="stress-sub-pill total">
+          <span className="p-pill p-pill-sm">
             Remaining: {Math.max(0, total - completed).toLocaleString()}
           </span>
         </div>
       </div>
 
       {/* Live Percentiles Distribution */}
-      <div className="stress-section-card">
-        <div className="stress-section-title">
+      <div className="p-card u-p-4 u-flex u-flex-col u-gap-3">
+        <div className="p-label u-flex u-items-center u-gap-2">
           <TbGauge size={16} />
           <span>LATENCY DISTRIBUTION (PERCENTILES)</span>
         </div>
         <div className="stress-percentiles-grid">
-          <div className="stress-p-box">
-            <span className="stress-p-label">Min</span>
-            <span className="stress-p-val">{finalReport?.latencies?.min ?? (recentLatencies.length ? Math.min(...recentLatencies) : 0)}ms</span>
+          <div className="p-panel u-p-3 u-flex u-flex-col u-items-center u-gap-1">
+            <span className="p-label">Min</span>
+            <span className="u-mono u-text-sm u-bold t-text">{finalReport?.latencies?.min ?? (recentLatencies.length ? Math.min(...recentLatencies) : 0)}ms</span>
           </div>
-          <div className="stress-p-box highlight">
-            <span className="stress-p-label">p50 (Median)</span>
-            <span className="stress-p-val">{finalReport?.latencies?.median ?? lastLatency}ms</span>
+          <div className="p-panel t-border-brand u-p-3 u-flex u-flex-col u-items-center u-gap-1">
+            <span className="p-label t-brand">p50 (Median)</span>
+            <span className="u-mono u-text-sm u-bold t-brand">{finalReport?.latencies?.median ?? lastLatency}ms</span>
           </div>
-          <div className="stress-p-box">
-            <span className="stress-p-label">p90</span>
-            <span className="stress-p-val">{finalReport?.latencies?.p90 ?? '--'}ms</span>
+          <div className="p-panel u-p-3 u-flex u-flex-col u-items-center u-gap-1">
+            <span className="p-label">p90</span>
+            <span className="u-mono u-text-sm u-bold t-text">{finalReport?.latencies?.p90 ?? '--'}ms</span>
           </div>
-          <div className="stress-p-box">
-            <span className="stress-p-label">p95</span>
-            <span className="stress-p-val">{finalReport?.latencies?.p95 ?? '--'}ms</span>
+          <div className="p-panel u-p-3 u-flex u-flex-col u-items-center u-gap-1">
+            <span className="p-label">p95</span>
+            <span className="u-mono u-text-sm u-bold t-text">{finalReport?.latencies?.p95 ?? '--'}ms</span>
           </div>
-          <div className="stress-p-box">
-            <span className="stress-p-label">p99</span>
-            <span className="stress-p-val">{finalReport?.latencies?.p99 ?? '--'}ms</span>
+          <div className="p-panel u-p-3 u-flex u-flex-col u-items-center u-gap-1">
+            <span className="p-label">p99</span>
+            <span className="u-mono u-text-sm u-bold t-text">{finalReport?.latencies?.p99 ?? '--'}ms</span>
           </div>
-          <div className="stress-p-box">
-            <span className="stress-p-label">Max</span>
-            <span className="stress-p-val">{finalReport?.latencies?.max ?? (recentLatencies.length ? Math.max(...recentLatencies) : 0)}ms</span>
+          <div className="p-panel u-p-3 u-flex u-flex-col u-items-center u-gap-1">
+            <span className="p-label">Max</span>
+            <span className="u-mono u-text-sm u-bold t-text">{finalReport?.latencies?.max ?? (recentLatencies.length ? Math.max(...recentLatencies) : 0)}ms</span>
           </div>
         </div>
       </div>
 
       {/* Recent Latency Sparkline Pulse */}
       {recentLatencies && recentLatencies.length > 0 && (
-        <div className="stress-section-card">
-          <div className="stress-section-title">
+        <div className="p-card u-p-4 u-flex u-flex-col u-gap-3">
+          <div className="p-label u-flex u-items-center u-gap-2">
             <TbActivity size={16} />
             <span>RECENT LATENCY PULSE (LAST 25 REQUESTS)</span>
           </div>
@@ -371,23 +371,23 @@ export default function StressTelemetryViewer({ onSelectTab }) {
 
       {/* Status Code Breakdown */}
       {statusEntries.length > 0 && (
-        <div className="stress-section-card">
-          <div className="stress-section-title">
+        <div className="p-card u-p-4 u-flex u-flex-col u-gap-3">
+          <div className="p-label u-flex u-items-center u-gap-2">
             <TbCircleCheck size={16} />
             <span>HTTP STATUS CODES</span>
           </div>
-          <div className="stress-status-pills-list">
+          <div className="u-flex u-flex-wrap u-gap-2">
             {statusEntries.map(([code, count]) => {
               const num = Number(code);
               const is2xx = num >= 200 && num < 300;
               const is4xx = num >= 400 && num < 500;
               const is5xx = num >= 500;
-              const pillType = is2xx ? 'success' : is4xx ? 'warning' : is5xx ? 'error' : 'info';
+              const pillType = is2xx ? 'c-ok' : is4xx ? 'c-warn' : is5xx ? 'c-err' : 'c-info';
               return (
-                <div key={code} className={`stress-code-badge ${pillType}`}>
-                  <span className="stress-code-num">{code}</span>
-                  <span className="stress-code-count">{count.toLocaleString()} reqs</span>
-                  <span className="stress-code-pct">
+                <div key={code} className={`p-pill p-pill-sm ${pillType}`}>
+                  <span className="u-bold">{code}</span>
+                  <span>{count.toLocaleString()} reqs</span>
+                  <span className="u-muted">
                     ({total > 0 ? Math.round((count / total) * 100) : 0}%)
                   </span>
                 </div>
@@ -399,11 +399,11 @@ export default function StressTelemetryViewer({ onSelectTab }) {
 
       {/* Throttle / Rate Limit Notice */}
       {finalReport?.rateLimitDetected && (
-        <div className="stress-rate-limit-alert">
-          <TbAlertTriangle size={18} />
+        <div className="p-alert c-warn">
+          <TbAlertTriangle size={18} className="u-shrink-0" />
           <div>
             <strong>Rate Limit Enforced by Target Server:</strong>
-            <p>{finalReport.rateLimitDetails || 'HTTP 429 Too Many Requests detected during run.'}</p>
+            <p style={{ margin: '4px 0 0' }}>{finalReport.rateLimitDetails || 'HTTP 429 Too Many Requests detected during run.'}</p>
           </div>
         </div>
       )}

@@ -1,154 +1,14 @@
-
-.image-preview-container {
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    padding: 20px;
-    background: #000;
-    height: 100%;
-}
-
-.image-preview-container img {
-    max-width: 100%;
-    max-height: 100%;
-    object-fit: contain;
-    border: 1px solid var(--border-color);
-}
-
-.html-preview-frame {
-    width: 100%;
-    height: 100%;
-    border: none;
-    background: white;
-}
-
-.code-output.plain {
-    color: #c9d1d9;
-}
-.output{
+.output {
   height: 700px;
-}
-.format-toggle {
-    display: flex;
-    background: var(--card-bg);
-    border: 1px solid var(--border-color);
-    border-radius: 6px;
-    margin-left: 15px;
-    padding: 2px;
-}
-
-.format-btn {
-    background: transparent;
-    border: none;
-    color: #8b949e;
-    padding: 4px 10px;
-    font-size: 0.7rem;
-    font-weight: 600;
-    cursor: pointer;
-    border-radius: 4px;
-    transition: 0.2s;
-    display: flex;
-    gap: 0.2rem;
-}
-
-.format-btn:hover {
-    color: var(--text-main);
-}
-
-.format-btn.active {
-    background: var(--text-muted);
-    color: var(--terminal-input); 
 }
 
 .copy-container {
-  position: relative;
-  display: flex;
-  align-items: center;
   margin-left: 12px;
-  flex-wrap: wrap;
-  gap: 8px;
 }
 
-.copy-btn {
-  background: transparent;
-  border: 1px solid #a855f7; 
-  color: #a855f7;
-  padding: 3px 12px;
-  border-radius: 4px;
-  font-size: 0.65rem;
-  font-weight: 700;
-  text-transform: uppercase;
-  letter-spacing: 1px;
-  cursor: pointer;
-  transition: all 0.3s cubic-bezier(0.23, 1, 0.32, 1);
-  position: relative;
-  overflow: hidden;
-}
-.clear-btn {
-  border: 1px solid #ff9f0a;
-  color: #ff9f0a;
-}
-
-
-.copy-btn:hover:not(:disabled) {
-  background: #a855f7;
-  color: white;
-  box-shadow: 0 0 15px rgba(168, 85, 247, 0.6);
-  transform: translateY(-1px);
-}
-.clear-btn:hover:not(:disabled) {
-  background: #ff9f0a;
-  color: white;
-  box-shadow: 0 0 15px rgba(168, 85, 247, 0.6);
-  transform: translateY(-1px);
-}
-
-.copy-btn:active {
-  transform: scale(0.95);
-}
-
-.copy-btn:disabled {
-  border-color: #30363d;
-  color: #484f58;
-  cursor: not-allowed;
-  transform: none;
-}
-
-.copy-popup {
-  position: absolute;
-  top: -40px;
-  left: 50%;
-  transform: translateX(-50%);
-  background: #49cc90; 
-  color: #000;
-  padding: 5px 12px;
-  border-radius: 20px;
-  font-size: 0.7rem;
-  font-weight: 800;
-  white-space: nowrap;
-  box-shadow: 0 0 20px rgb(83, 233, 166);
-  z-index: 10;
-  pointer-events: none;
-}
-
-/* Simple animation for the popup */
-@keyframes fadeInOut {
-  0% { opacity: 0; transform: translate(-50%, 10px); }
-  20% { opacity: 1; transform: translate(-50%, 0); }
-  80% { opacity: 1; transform: translate(-50%, 0); }
-  100% { opacity: 0; transform: translate(-50%, -10px); }
-}
-
-.copy-popup {
-  animation: fadeInOut 2s forwards;
-}
 .response-sub-tabs {
-  display: flex;
   gap: 6px;
   padding: 6px 12px;
-  background: var(--card-bg);
-  border-bottom: 1px solid var(--border-color);
-  overflow-x: auto;
   -webkit-overflow-scrolling: touch;
   white-space: nowrap;
 }
@@ -181,34 +41,6 @@
   font-weight: 600;
 }
 
-.response-headers-list {
-  padding: 12px;
-  font-family: 'Fira Code', monospace;
-  font-size: 12px;
-  overflow-y: auto;
-  height: 100%;
-}
-
-.header-row {
-  display: flex;
-  padding: 4px 0;
-  border-bottom: 1px dashed var(--border-color);
-}
-
-.header-key {
-  color: var(--brand-color);
-  min-width: 80px;
-  max-width: 200px;
-  font-size: 12px;
-  flex-shrink: 0;
-}
-
-.header-val {
-  font-size: 12px;
-  color: var(--text-main);
-  word-break: break-all;
-}
-
 @media (max-width: 768px) {
   .response-sub-tabs {
     padding: 6px 8px;
@@ -217,10 +49,6 @@
   .sub-tab {
     padding: 4px 8px;
     font-size: 10px;
-  }
-  .header-key {
-    max-width: 110px;
-    font-size: 11px;
   }
 }
 
@@ -234,56 +62,5 @@
   right: 10px;
   z-index: 9999;
   height: calc(100vh - 20px) !important;
-  box-shadow: 0 10px 40px rgba(0,0,0,0.6);
-}
-.blob-notice {
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  height: 100%;
-  font-family: 'Fira Code', monospace;
-  font-size: 0.85rem;
-  color: var(--text-muted);
-  background-color: var(--terminal-input);
-  text-align: center;
-  padding: 20px;
-}
-
-.route-badge {
-  display: inline-flex;
-  align-items: center;
-  font-family: 'Fira Code', monospace;
-  font-size: 0.65rem;
-  font-weight: 700;
-  letter-spacing: 0.04em;
-  padding: 3px 8px;
-  border-radius: 5px;
-  border: 1px solid var(--border-color);
-  color: var(--text-muted);
-  background: var(--terminal-input);
-  white-space: nowrap;
-}
-
-.route-badge.route-vyom-native {
-  color: #3fb950;
-  border-color: rgba(63, 185, 80, 0.35);
-  background: rgba(63, 185, 80, 0.1);
-}
-
-.route-badge.route-proxy {
-  color: #a855f7;
-  border-color: rgba(168, 85, 247, 0.35);
-  background: rgba(168, 85, 247, 0.1);
-}
-
-@media (max-width: 600px) {
-  .route-badge {
-    font-size: 0.6rem;
-    padding: 2px 6px;
-  }
-}
-
-.blob-notice strong {
-  color: var(--brand-color);
-  margin-left: 5px;
+  box-shadow: 0 10px 40px rgba(0, 0, 0, 0.6);
 }

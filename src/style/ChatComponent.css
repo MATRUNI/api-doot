@@ -2,7 +2,9 @@
 .chat-workbench {
   display: grid;
   grid-template-columns: 320px 1fr;
-  height: 91dvh;
+  grid-template-rows: minmax(0, 1fr);
+  flex: 1;
+  min-height: 0;
   background-color: var(--bg-color);
   color: var(--text-main);
   border: 1px solid var(--border-color);
@@ -134,32 +136,6 @@
 
 .audit-entry.sys { color: var(--brand-color); }
 .audit-entry.ok { color: var(--brand-green); }
-
-/* Quick Actions Sidebar Buttons */
-.chat-action-container {
-  display: flex;
-  gap: 8px;
-}
-
-.chat-btn-guide {
-  flex: 1;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 6px;
-  height: 36px;
-}
-
-.chat-btn-clear {
-  border-color: rgba(248, 81, 73, 0.25);
-  color: #f85149;
-  flex: 1;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 6px;
-  height: 36px;
-}
 
 /* --- MAIN INTERFACE WORKSPACE --- */
 .chat-main {
@@ -410,7 +386,9 @@
 @media (max-width: 1220px) {
   .chat-workbench {
     grid-template-columns: 1fr;
-    height: 100dvh; 
+    grid-template-rows: minmax(0, 1fr);
+    flex: 1;
+    min-height: 0;
     margin: 0;
     border: none;
     border-radius: 0;

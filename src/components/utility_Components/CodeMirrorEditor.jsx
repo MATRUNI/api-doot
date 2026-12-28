@@ -1,6 +1,6 @@
 import { useRef, useEffect } from "react";
 import { basicSetup, EditorView } from "codemirror";
-import { placeholder, keymap, tooltips } from "@codemirror/view";
+import { placeholder, keymap, tooltips, gutter, GutterMarker } from "@codemirror/view";
 import { search } from "@codemirror/search"
 import {
     autocompletion,
@@ -44,12 +44,90 @@ const validateSyntax = (view) => {
     return diagnostics;
 };
 
+const JSON_KEY_LINE_RE = /^(\s*)"([^"\\]*(?:\\.[^"\\]*)*)"(\s*:)/;
+
+class DootfileGutterMarker extends GutterMarker {
+    constructor(kind) {
+        super();
+        this.kind = kind;
+    }
+
+    toDOM() {
+        const span = document.createElement("span");
+        span.className = `cm-doot-marker is-${this.kind}`;
+        if (this.kind === "required") {
+            span.textContent = "!";
+            span.title = "Required (!key) — click to mark optional (?)";
+        } else if (this.kind === "optional") {
+            span.textContent = "?";
+            span.title = "Optional (?key) — click to clear";
+        } else {
+            span.textContent = "·";
+            span.title = "Click to mark required (!key)";
+        }
+        return span;
+    }
+
+    eq(other) {
+        return other instanceof DootfileGutterMarker && other.kind === this.kind;
+    }
+}
+
+const DOOT_MARKERS = {
+    required: new DootfileGutterMarker("required"),
+    optional: new DootfileGutterMarker("optional"),
+    plain: new DootfileGutterMarker("plain"),
+};
+
+function buildDootfileGutter(enabled, lang, editable) {
+    if (!enabled || lang !== "json" || !editable) return [];
+
+    return gutter({
+        class: "cm-dootfile-gutter",
+        lineMarker(view, line) {
+            const text = view.state.sliceDoc(line.from, line.to);
+            const match = JSON_KEY_LINE_RE.exec(text);
+            if (!match) return null;
+            const key = match[2];
+            if (key.startsWith("!")) return DOOT_MARKERS.required;
+            if (key.startsWith("?")) return DOOT_MARKERS.optional;
+            return DOOT_MARKERS.plain;
+        },
+        domEventHandlers: {
+            mousedown(view, line, event) {
+                const text = view.state.sliceDoc(line.from, line.to);
+                const match = JSON_KEY_LINE_RE.exec(text);
+                if (!match) return false;
+                event.preventDefault();
+                const key = match[2];
+                const keyStart = line.from + match[1].length + 1;
+
+                if (key.startsWith("!")) {
+                    view.dispatch({
+                        changes: { from: keyStart, to: keyStart + 1, insert: "?" },
+                    });
+                } else if (key.startsWith("?")) {
+                    view.dispatch({
+                        changes: { from: keyStart, to: keyStart + 1, insert: "" },
+                    });
+                } else {
+                    view.dispatch({
+                        changes: { from: keyStart, to: keyStart, insert: "!" },
+                    });
+                }
+                return true;
+            },
+        },
+    });
+}
+
 export default function CodeMirrorEditor({
     value="",
     onChange,
     lang="json",
     placeholderText,
     editable=true,
+    enableDootfileGutter=false,
     completions=[],
     customCompletionSource=null,
     onEnter=null,
@@ -64,6 +142,7 @@ export default function CodeMirrorEditor({
     const editableCompartment = useRef(new Compartment());
     const spellCheckCompartment = useRef(new Compartment());
     const wrapCompartment = useRef(new Compartment());
+    const dootfileGutterCompartment = useRef(new Compartment());
     const wrapRef = useRef(false);
 
     const completionsRef = useRef(completions);
@@ -256,6 +335,9 @@ export default function CodeMirrorEditor({
                         tabindex:"0"
                     })
                 ),
+                dootfileGutterCompartment.current.of(
+                    buildDootfileGutter(enableDootfileGutter, langRef.current, editable)
+                ),
             ]
         })
         const view = new EditorView({
@@ -328,11 +410,14 @@ export default function CodeMirrorEditor({
                         spellcheck: langRef.current==="text" ? "true" : "false",
                         tabindex:"0"
                     })
-                )
+                ),
+                dootfileGutterCompartment.current.reconfigure(
+                    buildDootfileGutter(enableDootfileGutter, langRef.current, editable)
+                ),
             ]
         })
 
-    },[lang, editable])
+    },[lang, editable, enableDootfileGutter])
 
     return (
         <div ref={editorRef} id="code-editor">

@@ -4,7 +4,6 @@ import { LibraryContext } from '../context/LibraryContext';
 import ApiDocumentation from './ApiDocumentation';
 import SteedLoader from './SteedLoader';
 import { X } from 'lucide-react';
-import '../style/ApiDocumentationModal.css';
 import callConfigAPI from '../services/callConfig';
 import { ConfigApiContext } from '../context/ConfigureApiContext';
 
@@ -70,30 +69,32 @@ export default function ApiDocumentationModal() {
 
   return (
     <div 
-      className="modal-backdrop" 
+      className="p-modal-backdrop" 
       onClick={(e) => {
         if (e.target === e.currentTarget) {
           handleClose();
         }
       }}
     >
-      <div className="modal-surface">
-        <div className="modal-interior-content">
+      <div className="p-modal-surface p-modal-lg u-relative" style={{ maxWidth: 1200, height: '88vh' }}>
+        <div className="u-flex u-flex-col u-flex-1 u-min-w-0 u-overflow-hidden" style={{ minHeight: 0 }}>
           <button 
-            className="modal-close-corner-btn" 
+            type="button"
+            className="p-btn p-btn-sm p-btn-danger" 
+            style={{ position: 'absolute', top: 12, right: 12, zIndex: 30 }}
             onClick={handleClose} 
             title="Close Panel (ESC)"
           >
-            <X size={16} />
+            <X size={15} />
             <span>ESC</span>
           </button>
 
           {loading ? (
-            <div className="modal-loader-stage">
+            <div className="u-flex u-items-center u-justify-center u-flex-1">
               <SteedLoader statusText="LOADING_API_SPEC" />
             </div>
           ) : error || !configData ? (
-            <div className="modal-loader-stage" style={{ fontFamily: 'monospace', color: 'var(--text-muted)' }}>
+            <div className="u-flex u-items-center u-justify-center u-flex-1 u-mono u-muted">
               {error || "FAILED_TO_LOAD_API_SPEC"}
             </div>
           ) : (

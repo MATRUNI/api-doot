@@ -5,13 +5,13 @@ import '../style/SteedLoader.css';
 function SteedLoader({ statusText = 'LOADING', variant = 'inline' }) {
   return (
     <div
-      className={`steed-loader-shell ${
-        variant === 'fullscreen' ? 'steed-loader-fullscreen' : 'steed-loader-inline'
+      className={`u-flex u-items-center u-justify-center u-w-full u-select-none ${
+        variant === 'fullscreen' ? 'steed-loader-fullscreen t-bg' : 'steed-loader-inline u-h-full'
       }`}
       role="status"
       aria-live="polite"
     >
-      <div className="steed-loader-card">
+      <div className="u-flex u-flex-col u-items-center u-center u-gap-2">
         <div className="steed-stage">
           <div className="steed-portal-ring" aria-hidden="true" />
           <div className="steed-loader-streaks" aria-hidden="true">
@@ -29,12 +29,12 @@ function SteedLoader({ statusText = 'LOADING', variant = 'inline' }) {
           />
         </div>
 
-        <div className="steed-loader-brand">
-          API<span className="steed-loader-accent">Doot</span>
+        <div className="steed-loader-brand t-text">
+          API<span className="t-brand">Doot</span>
         </div>
 
-        <div className="steed-loader-status">
-          <span className="steed-loader-prompt">&gt;</span>
+        <div className="u-inline-flex u-items-center u-gap-2 u-mono u-text-xs u-muted" style={{ letterSpacing: '0.08em' }}>
+          <span className="t-brand u-bold">&gt;</span>
           <span>{statusText}</span>
           <span className="steed-loader-dots" aria-hidden="true">
             ...

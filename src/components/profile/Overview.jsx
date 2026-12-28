@@ -14,6 +14,7 @@ import {
   Database
 } from 'lucide-react';
 import { ContextMenuContext } from '../../context/ContextMenuContext';
+import { useConfirm } from '../../context/ConfirmContext';
 import { TabContext } from '../../context/TabContext';
 import { prismMotion, fadeFromLeft, fadeFromRight, gridVariants, cardVariants } from '../../animations/Motion';
 import '../../style/Endpoints.css';
@@ -23,6 +24,7 @@ export default function Overview({ username, email, isVerified, createdAt }) {
   const [logs, setLogs] = useState([]);
   const navigate = useNavigate();
   const { openContextMenu, copyToClipboard, showFloatingPill } = useContext(ContextMenuContext);
+  const { confirm } = useConfirm();
   const { handleAddTab } = useContext(TabContext) || {};
 
   useEffect(() => {
@@ -38,7 +40,13 @@ export default function Overview({ username, email, isVerified, createdAt }) {
   }, []);
 
   const handlePurgeLogs = async () => {
-    if (window.confirm("Purge all live system request history?")) {
+    const confirmed = await confirm({
+      title: 'PURGE_REQUEST_STREAM',
+      message: 'Purge all live system request history?',
+      confirmLabel: 'PURGE_LOGS',
+      danger: true,
+    });
+    if (confirmed) {
       await clearHistoryDB();
       setLogs([]);
       if (showFloatingPill) showFloatingPill("Live request logs purged!");
@@ -140,13 +148,14 @@ export default function Overview({ username, email, isVerified, createdAt }) {
 
   const getStatusColorClass = (status) => {
     const s = parseInt(status, 10);
-    if (s >= 200 && s < 300) return "status-2xx";
-    if (s >= 300 && s < 400) return "status-3xx";
-    if (s >= 400 && s < 500) return "status-4xx";
-    return "status-5xx";
+    if (s >= 200 && s < 300) return "c-ok";
+    if (s >= 300 && s < 400) return "c-info";
+    if (s >= 400 && s < 500) return "c-warn";
+    return "c-err";
   };
 
   const formatLogSize = (bytes) => {
+    if (typeof bytes === 'string') return bytes;
     if (!bytes && bytes !== 0) return '0.0 kb';
     if (bytes > 1024 * 1024) return `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
     if (bytes > 1024) return `${(bytes / 1024).toFixed(1)} kb`;
@@ -168,9 +177,9 @@ export default function Overview({ username, email, isVerified, createdAt }) {
         </div>
         <div className="overview-hero-content">
           <motion.h1 className="overview-hero-title" {...fadeFromLeft}>
-            WELCOME<span className="dot-accent">.</span> {username || 'OPERATOR'}
+            WELCOME<span className="t-brand">.</span> {username || 'OPERATOR'}
           </motion.h1>
-          <motion.p className="overview-hero-tagline" {...fadeFromRight}>
+          <motion.p className="u-mono u-muted u-text-xs" style={{ marginTop: 4 }} {...fadeFromRight}>
             OPERATOR SESSION TERMINAL // SECURE_CONVENT
           </motion.p>
         </div>
@@ -209,17 +218,17 @@ export default function Overview({ username, email, isVerified, createdAt }) {
         >
           <div className="card-meta">
             <span className="card-badge">ACCESS_STATE</span>
-            <span className="status-success-text">200 OK</span>
+            <span className="p-pill p-pill-sm c-ok">200 OK</span>
           </div>
           <h3>VERIFICATION</h3>
           <p className="kpi-preview-desc">Clearance validation check telemetry signatures.</p>
           <div className="kpi-tag-row">
             {isVerified ? (
-              <span className="kpi-tag kpi-tag-verified">
+              <span className="p-badge c-ok">
                 <ShieldCheck size={14} /> CORE_VERIFIED
               </span>
             ) : (
-              <span className="kpi-tag kpi-tag-unverified">
+              <span className="p-badge c-err">
                 <ShieldAlert size={14} /> UNVERIFIED_THREAT
               </span>
             )}
@@ -237,7 +246,7 @@ export default function Overview({ username, email, isVerified, createdAt }) {
             <span className="card-badge">
               <Clock size={12} className="kpi-card-icon" /> TIME_STAMP
             </span>
-            <span className="kpi-date-stamp">
+            <span className="u-mono u-text-xs u-muted">
               {createdAt 
                 ? new Intl.DateTimeFormat('en-GB', { month: '2-digit', day: '2-digit', year: 'numeric' }).format(new Date(createdAt)).replace(/\//g, '.') 
                 : '00.00.2026'}
@@ -266,12 +275,12 @@ export default function Overview({ username, email, isVerified, createdAt }) {
         transition={{ delay: 0.2 }}
       >
         <div className="console-stream-toolbar">
-          <span className="console-stream-title">
-            <span className="terminal-prompt">&gt;</span> LIVE_SYSTEM_REQUEST_STREAM
+          <span className="u-mono u-text-sm u-bold u-flex u-items-center u-gap-2 t-text">
+            <span className="t-brand">&gt;</span> LIVE_SYSTEM_REQUEST_STREAM
           </span>
-          <div className="console-stream-actions">
+          <div className="console-stream-actions u-flex u-items-center u-gap-2">
             <button 
-              className="console-stream-btn console-view-btn" 
+              className="p-btn p-btn-sm c-brand" 
               onClick={() => navigate('/console')}
               title="Open full Console history"
             >
@@ -279,7 +288,7 @@ export default function Overview({ username, email, isVerified, createdAt }) {
               <span>FULL_CONSOLE</span>
             </button>
             <button 
-              className="console-stream-btn console-purge-btn" 
+              className="p-btn p-btn-sm p-btn-danger" 
               onClick={handlePurgeLogs}
               disabled={logs.length === 0}
               title="Purge local request cache"
@@ -290,9 +299,9 @@ export default function Overview({ username, email, isVerified, createdAt }) {
           </div>
         </div>
 
-        <div className="console-stream-window">
+        <div className="p-panel u-overflow-hidden">
           {logs.length > 0 ? (
-            <div className="console-stream-list">
+            <div className="p-list">
               {logs.map((log, index) => {
                 const logSize = log.response?.length || log.size || 0;
                 const statusNum = log.response?.status || 200;
@@ -303,21 +312,21 @@ export default function Overview({ username, email, isVerified, createdAt }) {
                 return (
                   <div 
                     key={index} 
-                    className="console-stream-row"
+                    className="console-stream-row p-row u-mono u-text-xs u-pointer"
                     onClick={() => handleOpenInWorkbench(log)}
                     onContextMenu={(e) => handleLogContextMenu(e, log)}
                     title="Click to load into Workbench, right-click for options"
                   >
-                    <div className="console-stream-meta">
-                      <span className="console-stream-time">{timeString}</span>
+                    <div className="u-flex u-items-center u-gap-3 u-shrink-0">
+                      <span className="u-text-xs u-muted">{timeString}</span>
                       <span className={`method-dropdown method-${log.method} log-method-badge`}>
                         {log.method}
                       </span>
                     </div>
-                    <span className="console-stream-url">{log.url}</span>
-                    <div className="console-stream-metrics">
-                      <span className="console-stream-size">{formatLogSize(logSize)}</span>
-                      <span className={`kpi-status-code ${getStatusColorClass(statusNum)}`}>
+                    <span className="console-stream-url t-text u-truncate u-flex-1 u-min-w-0">{log.url}</span>
+                    <div className="u-flex u-items-center u-gap-4 u-shrink-0">
+                      <span className="u-text-xs u-muted">{formatLogSize(logSize)}</span>
+                      <span className={`p-pill p-pill-sm ${getStatusColorClass(statusNum)}`}>
                         {statusNum}
                       </span>
                     </div>
@@ -326,11 +335,11 @@ export default function Overview({ username, email, isVerified, createdAt }) {
               })}
             </div>
           ) : (
-            <div className="console-stream-empty">
+            <div className="p-empty u-flex u-flex-col u-items-center u-gap-2">
               <Database size={24} style={{ opacity: 0.6 }} />
               <div>NO_REQUEST_TELEMETRY_LOGGED_YET</div>
               <button 
-                className="console-empty-cta" 
+                className="p-btn p-btn-sm c-brand u-mt-2" 
                 onClick={() => navigate('/endpoints')}
               >
                 <span>DISPATCH_CALL_IN_WORKBENCH</span>

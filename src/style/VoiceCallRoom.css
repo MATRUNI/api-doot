@@ -2,7 +2,8 @@
 .comm-deck-workbench {
   display: flex;
   flex-direction: column;
-  height: 90dvh;
+  flex: 1;
+  min-height: 0;
   background-color: var(--bg-color);
   color: var(--text-main);
   border: 1px solid var(--border-color);

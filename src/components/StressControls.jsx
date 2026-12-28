@@ -184,31 +184,31 @@ export default function StressControls({ scrollToResponse }) {
   };
 
   return (
-    <div className="stress-controls-panel">
-      <div className="stress-controls-header">
-        <div className="stress-header-badge">
-          <TbFlame size={16} className="stress-badge-icon" />
+    <div className="stress-controls-panel u-flex u-flex-col u-gap-4">
+      <div className="p-card u-p-3 u-flex u-flex-col u-gap-2">
+        <div className="u-flex u-items-center u-gap-2 p-label t-brand">
+          <TbFlame size={16} style={{ color: 'var(--status-warn)' }} />
           <span>STRESS CONFIGURATION</span>
         </div>
-        <div className="stress-header-target">
-          <span className={`stress-method-pill method-${method}`}>{method}</span>
-          <span className="stress-target-url" title={url}>{url}</span>
+        <div className="u-flex u-items-center u-gap-2 u-min-w-0">
+          <span className={`p-badge m-${String(method || 'GET').toLowerCase()} u-shrink-0`}>{method}</span>
+          <span className="u-mono u-text-xs u-truncate u-muted" title={url}>{url}</span>
         </div>
       </div>
 
       {/* Total Requests Setting */}
-      <div className="stress-field-group">
-        <div className="stress-field-label">
+      <div className="u-flex u-flex-col u-gap-2">
+        <div className="u-flex u-justify-between u-items-center u-text-xs u-semibold t-text">
           <span>Total Requests</span>
-          <span className="stress-field-val">{stressConfig.totalRequests.toLocaleString()}</span>
+          <span className="p-pill p-pill-sm c-brand">{stressConfig.totalRequests.toLocaleString()}</span>
         </div>
-        <div className="stress-presets-row">
+        <div className="u-flex u-flex-wrap u-gap-1">
           {REQUEST_PRESETS.map(preset => (
             <button
               key={preset}
               type="button"
               disabled={isRunning}
-              className={`stress-preset-btn ${stressConfig.totalRequests === preset ? 'active' : ''}`}
+              className={`p-btn p-btn-sm ${stressConfig.totalRequests === preset ? 'p-btn-primary' : ''}`}
               onClick={() => setStressConfig(prev => ({ ...prev, totalRequests: preset }))}
             >
               {preset >= 1000 ? `${preset / 1000}k` : preset}
@@ -270,20 +270,20 @@ export default function StressControls({ scrollToResponse }) {
       </div>
 
       {/* Concurrency Setting */}
-      <div className="stress-field-group">
-        <div className="stress-field-label">
+      <div className="u-flex u-flex-col u-gap-2">
+        <div className="u-flex u-justify-between u-items-center u-text-xs u-semibold t-text">
           <span>Worker Concurrency</span>
-          <span className="stress-field-val">
+          <span className="p-pill p-pill-sm c-brand">
             {stressConfig.concurrency === 1 ? 'Serial (1 worker)' : `${stressConfig.concurrency} parallel workers`}
           </span>
         </div>
-        <div className="stress-presets-row">
+        <div className="u-flex u-flex-wrap u-gap-1">
           {CONCURRENCY_PRESETS.map(preset => (
             <button
               key={preset.value}
               type="button"
               disabled={isRunning}
-              className={`stress-preset-btn ${stressConfig.concurrency === preset.value ? 'active' : ''}`}
+              className={`p-btn p-btn-sm ${stressConfig.concurrency === preset.value ? 'p-btn-primary' : ''}`}
               onClick={() => setStressConfig(prev => ({ ...prev, concurrency: preset.value }))}
             >
               {preset.label}
@@ -353,7 +353,7 @@ export default function StressControls({ scrollToResponse }) {
             <TbAdjustmentsHorizontal size={16} className="stress-advanced-icon" />
             <span>Advanced Execution Settings</span>
             {isCustomized && (
-              <span className="stress-customized-pill" title="Custom timeout or pacing active">Customized</span>
+              <span className="p-pill p-pill-sm c-warn" title="Custom timeout or pacing active">Customized</span>
             )}
           </div>
           <div className="stress-advanced-title-right">
@@ -368,20 +368,20 @@ export default function StressControls({ scrollToResponse }) {
         {showAdvanced && (
           <div className="stress-advanced-content">
             {/* Request Timeout Setting */}
-            <div className="stress-field-group">
-              <div className="stress-field-label">
+            <div className="u-flex u-flex-col u-gap-2">
+              <div className="u-flex u-justify-between u-items-center u-text-xs u-semibold t-text">
                 <span>Request Timeout</span>
-                <span className="stress-field-val">
+                <span className="p-pill p-pill-sm c-brand">
                   {stressConfig.timeoutMs >= 1000 ? `${(stressConfig.timeoutMs / 1000).toFixed(1)}s` : `${stressConfig.timeoutMs}ms`}
                 </span>
               </div>
-              <div className="stress-presets-row">
+              <div className="u-flex u-flex-wrap u-gap-1">
                 {TIMEOUT_PRESETS.map(preset => (
                   <button
                     key={preset.value}
                     type="button"
                     disabled={isRunning}
-                    className={`stress-preset-btn ${stressConfig.timeoutMs === preset.value ? 'active' : ''}`}
+                    className={`p-btn p-btn-sm ${stressConfig.timeoutMs === preset.value ? 'p-btn-primary' : ''}`}
                     onClick={() => setStressConfig(prev => ({ ...prev, timeoutMs: preset.value }))}
                   >
                     {preset.label}
@@ -445,20 +445,20 @@ export default function StressControls({ scrollToResponse }) {
             </div>
 
             {/* Delay / Pacing Setting */}
-            <div className="stress-field-group">
-              <div className="stress-field-label">
+            <div className="u-flex u-flex-col u-gap-2">
+              <div className="u-flex u-justify-between u-items-center u-text-xs u-semibold t-text">
                 <span>Delay Between Requests (Pacing)</span>
-                <span className="stress-field-val">
+                <span className="p-pill p-pill-sm c-brand">
                   {stressConfig.delayBetweenRequestsMs === 0 ? '0ms (Blast Mode)' : `${stressConfig.delayBetweenRequestsMs}ms delay`}
                 </span>
               </div>
-              <div className="stress-presets-row">
+              <div className="u-flex u-flex-wrap u-gap-1">
                 {DELAY_PRESETS.map(preset => (
                   <button
                     key={preset.value}
                     type="button"
                     disabled={isRunning}
-                    className={`stress-preset-btn ${stressConfig.delayBetweenRequestsMs === preset.value ? 'active' : ''}`}
+                    className={`p-btn p-btn-sm ${stressConfig.delayBetweenRequestsMs === preset.value ? 'p-btn-primary' : ''}`}
                     onClick={() => setStressConfig(prev => ({ ...prev, delayBetweenRequestsMs: preset.value }))}
                   >
                     {preset.label}
@@ -523,11 +523,11 @@ export default function StressControls({ scrollToResponse }) {
 
             {/* Reset Defaults Action */}
             {isCustomized && (
-              <div className="stress-advanced-footer">
+              <div className="u-flex u-justify-end">
                 <button
                   type="button"
                   disabled={isRunning}
-                  className="stress-reset-advanced-btn"
+                  className="p-btn p-btn-sm p-btn-ghost"
                   onClick={handleResetAdvanced}
                 >
                   <TbRotate size={13} />
@@ -540,7 +540,7 @@ export default function StressControls({ scrollToResponse }) {
       </div>
 
       {/* Proxy Toggle */}
-      <div className="stress-options-single">
+      <div className="u-flex u-flex-col">
         <label 
           className={`stress-toggle-label ${!isProxyRunning ? 'disabled' : ''}`}
           title={isProxyRunning ? (isProxyEnable ? "Proxy enabled: routing through local Sankram C proxy on 17777" : "Proxy disabled: routing directly from browser") : "Local proxy is offline. Start Sankram on 127.0.0.1:17777 to enable."}
@@ -557,12 +557,12 @@ export default function StressControls({ scrollToResponse }) {
           />
           <span className="stress-checkbox-custom" />
           <div className="stress-toggle-text">
-            <div className="stress-toggle-title-row">
+            <div className="u-flex u-items-center u-gap-2">
               <span>Sankram C Proxy</span>
               {isProxyRunning ? (
-                <span className="proxy-status-pill online">ONLINE</span>
+                <span className="p-pill p-pill-sm c-ok">ONLINE</span>
               ) : (
-                <span className="proxy-status-pill offline">OFFLINE</span>
+                <span className="p-pill p-pill-sm c-err">OFFLINE</span>
               )}
             </div>
             <small>

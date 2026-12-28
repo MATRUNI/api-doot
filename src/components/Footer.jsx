@@ -1,7 +1,7 @@
 import { useContext, useState, useEffect } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { ExternalLink, Globe, Languages, Zap } from 'lucide-react';
-import appIcon from '../assets/apidoot-icon.png';
+import SteedIcon from './SteedIcon';
 import { 
   TbBrandChrome, 
   TbBrandFirefox, 
@@ -20,7 +20,6 @@ import {
 } from 'react-icons/tb';
 import '../style/Footer.css';
 import { SocketContext } from '../context/SocketContext';
-import { ProxyContext } from '../context/ProxyContext';
 import { fadeFooter, fadeFromLeft, fadeFromRight } from '../animations/Motion';
 import { motion } from 'framer-motion';
 
@@ -66,7 +65,6 @@ export default function SystemFooter() {
   const navigate = useNavigate();
 
   const { isConnected, latency } = useContext(SocketContext);
-  const { isProxyRunning, setIsProxyModalOpen } = useContext(ProxyContext);
 
   // State to hold dynamic environment details
   const [envInfo, setEnvInfo] = useState({
@@ -131,6 +129,14 @@ export default function SystemFooter() {
         os = 'LINUX';
       }
 
+      if (typeof window !== 'undefined' && typeof window.vyom?.os?.info === 'function') {
+        window.vyom.os.info().then((info) => {
+          if (info?.platform) {
+            setEnvInfo(prev => ({ ...prev, os: info.platform.toUpperCase() }));
+          }
+        }).catch(() => {});
+      }
+
       let timezone = 'UTC';
       try {
         timezone = Intl.DateTimeFormat().resolvedOptions().timeZone?.toUpperCase() || 'UTC';
@@ -151,7 +157,7 @@ export default function SystemFooter() {
 
   return (
     <motion.footer
-     className="prism-footer-shell" 
+     className="prism-footer-shell t-bg t-text u-sans u-w-full u-relative u-overflow-hidden u-flex u-items-center u-justify-between u-flex-wrap u-gap-4 u-select-none u-border-t" 
      aria-label="Application Geometric Prism Footer"
      initial="hidden"
      whileInView="visible"
@@ -162,78 +168,80 @@ export default function SystemFooter() {
         <div className="prism-top-scanline-beam"></div>
       </div>
 
-      <motion.div className="prism-left-section" {...fadeFromLeft}>
+      <motion.div className="u-flex u-items-center u-gap-3 u-flex-wrap" {...fadeFromLeft}>
         <button 
           type="button" 
-          className="prism-logo-btn" 
+          className="p-btn p-btn-ghost t-brand u-bold" 
+          style={{ padding: 0, fontSize: '0.92rem' }}
           onClick={() => navigate('/')} 
           title="Return to Hub"
         >
-          <img src={appIcon} alt="APIDoot" style={{ width: 16, height: 16, objectFit: 'contain' }} />
+          <SteedIcon style={{ width: 16, height: 16, objectFit: 'contain' }} />
           APIDoot
         </button>
 
         <div className="prism-divider" aria-hidden="true" />
 
-        <div className={isConnected?`prism-status-pill`:'status-error'} role="status" aria-label="System latency">
-          <span className={`prism-status-dot-${isConnected?"online":"offline"}`} aria-hidden="true" />
-            {isConnected ? (
-              <span>
-                ONLINE{" "}
-                <span className="prism-latency">
-                  [{latency === null ? "SYNCING" : `${latency}ms`}]
-                </span>
-              </span>
-            ) : (
-              <span> OFFLINE</span>
-            )}
+        <div className={`p-pill p-pill-sm ${isConnected ? 'c-ok' : 'c-err'}`} role="status" aria-label="System latency">
+          <span
+            className="p-pulse-dot"
+            style={!isConnected ? { background: 'var(--status-err)', boxShadow: '0 0 8px var(--status-err)' } : undefined}
+            aria-hidden="true"
+          />
+          {isConnected ? (
+            <span>
+              ONLINE <span style={{ opacity: 0.75, fontWeight: 400 }}>[{latency === null ? "SYNCING" : `${latency}ms`}]</span>
+            </span>
+          ) : (
+            <span>OFFLINE</span>
+          )}
         </div>
       </motion.div>
 
-      <motion.div className="prism-middle-section" initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 0.2 }}>
-        <div className="prism-env-pill">
-          <span className="prism-env-item">
+      <motion.div className="u-flex u-items-center u-justify-center" initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 0.2 }}>
+        <div className="p-badge u-mono u-text-xs u-gap-2 u-flex-wrap" style={{ padding: '5px 14px', borderRadius: 10 }}>
+          <span className="u-inline-flex u-items-center u-gap-1">
             {getBrowserIcon(envInfo.browser)}
             <span>{envInfo.browser}</span>
           </span>
-          <span className="prism-env-separator">·</span>
-          <span className="prism-env-item">
+          <span className="t-brand u-bold" style={{ opacity: 0.6 }}>·</span>
+          <span className="u-inline-flex u-items-center u-gap-1">
             {getOsIcon(envInfo.os)}
             <span>{envInfo.os}</span>
           </span>
-          <span className="prism-env-separator">·</span>
-          <span className="prism-env-item">
+          <span className="t-brand u-bold" style={{ opacity: 0.6 }}>·</span>
+          <span className="u-inline-flex u-items-center u-gap-1">
             <Globe size={13} />
             <span>{envInfo.timezone}</span>
           </span>
-          <span className="prism-env-language-separator">·</span>
-          <span className="prism-env-item">
-            <Languages size={13} className='prism-env-language' />
-            <span className='prism-env-language-separator'>{envInfo.language}</span>
+          <span className="t-brand u-bold" style={{ opacity: 0.6 }}>·</span>
+          <span className="u-inline-flex u-items-center u-gap-1">
+            <Languages size={13} />
+            <span>{envInfo.language}</span>
           </span>
         </div>
       </motion.div>
 
-      <motion.div className="prism-right-section" {...fadeFromRight}>
-        <div className="prism-telemetry">
-          <span>VERSION: <b className="prism-cipher-text">{import.meta.env.VITE_VERSION}</b></span>
+      <motion.div className="prism-right-section u-flex u-items-center u-gap-4 u-flex-wrap" {...fadeFromRight}>
+        <div className="u-mono u-text-xs u-muted u-flex u-items-center u-gap-3">
+          <span>VERSION: <b className="t-text u-semibold">{import.meta.env.VITE_VERSION}</b></span>
           <div className="prism-divider" aria-hidden="true" />
           <span>© {new Date().getFullYear()}</span>
         </div>
 
-        <button
-          type="button" 
-          onClick={() => setIsProxyModalOpen(true)}
+        <a
+          href="https://github.com/MATRUNI/sankram"
+          target="_blank"
+          rel="noopener noreferrer"
           className="prism-matruni-btn prism-sankram-btn"
-          title={isProxyRunning ? "Sankram C Proxy: Active — Click to inspect" : "Sankram C Proxy: Offline — Click to setup"}
+          title="Powered by Sankram"
         >
           <span className="prism-btn-bg" aria-hidden="true" />
           <span className="prism-content-span">
             <Zap size={15} className="prism-sankram-icon" />
             <span>Powered by <strong>Sankram</strong></span>
-            <span className={`prism-sankram-dot ${isProxyRunning ? 'online' : 'offline'}`} />
           </span>
-        </button>
+        </a>
 
         <a 
           href="https://github.com/MATRUNI" 

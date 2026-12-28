@@ -5,7 +5,7 @@ const INITIAL_WELCOME_LOGS = [
   {
     id: 'welcome-header',
     type: 'system',
-    text: 'APIDoot KERNEL SHELL v1.5 // OPERATOR CLI\nType "help" for syntax matrix. Syntax: send [METHOD] [URL] with -a & -h & -b',
+    text: 'API-Doot KERNEL SHELL v1.5 // OPERATOR CLI\nType "help" for syntax matrix. Syntax: send [METHOD] [URL] with -a & -h & -b',
     timestamp: new Date().toLocaleTimeString()
   },
   {

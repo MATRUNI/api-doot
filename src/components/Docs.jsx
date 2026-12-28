@@ -175,31 +175,32 @@ function Docs() {
   const progressPercent = totalLines > 0 ? Math.min(100, Math.round((displayedLineCount / totalLines) * 100)) : 100;
 
   return (
-    <div className="docs-layout">
-      <div className="docs-mobile-header">
-        <div className="docs-mobile-current">
+    <div className="docs-layout u-flex u-w-full t-bg">
+      <div className="docs-mobile-header t-card u-border-b u-items-center u-justify-between">
+        <div className="u-flex u-items-center u-gap-2 u-text-sm u-bold t-text">
           {activeDoc && <DynamicIcon name={activeDoc.icon} />}
           <span>{activeDoc ? activeDoc.title : 'Select Documentation'}</span>
         </div>
         <button 
-          className="docs-menu-toggle"
+          type="button"
+          className="p-btn p-btn-icon"
           onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
           aria-label="Toggle navigation menu"
         >
-          {isMobileMenuOpen ? <X size={20} /> : <Menu size={20} />}
+          {isMobileMenuOpen ? <X size={18} /> : <Menu size={18} />}
         </button>
       </div>
 
-      <aside className={`docs-sidebar ${isMobileMenuOpen ? 'mobile-open' : ''}`}>
-        <div className="docs-sidebar-header">
-          <h2>SYSTEM DOCS</h2>
-          <p>OPERATOR MANUAL</p>
+      <aside className={`docs-sidebar t-bg u-shrink-0 u-flex u-flex-col u-gap-6 u-scroll-y ${isMobileMenuOpen ? 'mobile-open' : ''}`}>
+        <div>
+          <h2 className="u-text-base u-bold u-mono t-brand" style={{ letterSpacing: '1.5px', margin: '0 0 4px 0' }}>SYSTEM DOCS</h2>
+          <p className="p-label" style={{ letterSpacing: '2px', margin: 0 }}>OPERATOR MANUAL</p>
         </div>
-        <nav className="docs-nav-list">
+        <nav className="docs-nav-list u-flex u-flex-col u-gap-1">
           {docsRegistry.map((doc) => (
             <button
               key={doc.id}
-              className={`docs-nav-btn ${activeDoc?.id === doc.id ? 'active' : ''}`}
+              className={`docs-nav-btn u-flex u-items-center u-gap-3 u-pointer ${activeDoc?.id === doc.id ? 'active' : ''}`}
               onClick={() => handleNavClick(doc.id)}
             >
               <DynamicIcon name={doc.icon} />
@@ -208,22 +209,22 @@ function Docs() {
           ))}
         </nav>
 
-        <div className="docs-sidebar-footer">
-          <div className="docs-sidebar-footer-header">
-            <span className="footer-title">STREAM CONTROLS</span>
+        <div className="docs-sidebar-footer u-flex u-flex-col u-gap-2 u-border-t">
+          <div className="u-flex u-items-center u-justify-between">
+            <span className="p-label t-brand" style={{ letterSpacing: '1px' }}>STREAM CONTROLS</span>
             <span className={`status-dot ${isStreaming ? (isPaused ? 'paused' : 'active') : 'done'}`}></span>
           </div>
 
-          <div className="docs-sidebar-mode-toggle">
+          <div className="docs-sidebar-mode-toggle p-panel u-flex u-items-center u-gap-1">
             <button 
-              className={`mode-btn ${streamMode === 'typewriter' ? 'active' : ''}`}
+              className={`mode-btn u-flex-1 u-flex u-items-center u-justify-center u-gap-1 u-pointer ${streamMode === 'typewriter' ? 'active' : ''}`}
               onClick={() => handleSetStreamMode('typewriter')}
               title="Line-by-line typewriter streaming animation"
             >
               <Terminal size={12} /> Typewriter
             </button>
             <button 
-              className={`mode-btn ${streamMode === 'instant' ? 'active' : ''}`}
+              className={`mode-btn u-flex-1 u-flex u-items-center u-justify-center u-gap-1 u-pointer ${streamMode === 'instant' ? 'active' : ''}`}
               onClick={() => handleSetStreamMode('instant')}
               title="Instant full rendering"
             >
@@ -232,26 +233,26 @@ function Docs() {
           </div>
 
           {streamMode === 'typewriter' && (
-            <div className="docs-sidebar-stream-controls">
-              <div className="docs-sidebar-progress-info">
-                <span className="progress-status">
+            <div className="p-panel u-flex u-flex-col u-gap-2 u-p-3">
+              <div className="u-flex u-items-center u-justify-between u-mono u-text-xs u-muted">
+                <span className="u-semibold t-text">
                   {isStreaming 
                     ? (isPaused ? 'PAUSED' : `LINE ${displayedLineCount}/${totalLines}`) 
                     : 'COMPLETED'}
                 </span>
-                <span className="progress-pct">{progressPercent}%</span>
+                <span>{progressPercent}%</span>
               </div>
-              <div className="docs-progress-container">
+              <div className="docs-progress-container u-w-full u-overflow-hidden">
                 <div className="docs-progress-bar" style={{ width: `${progressPercent}%` }}></div>
               </div>
 
-              <div className="docs-sidebar-speed-row">
-                <span className="row-label">SPEED</span>
-                <div className="speed-pills">
+              <div className="u-flex u-items-center u-justify-between u-gap-2" style={{ marginTop: 2 }}>
+                <span className="p-label">SPEED</span>
+                <div className="u-flex u-items-center u-gap-1">
                   {SPEED_OPTIONS.map((opt) => (
                     <button
                       key={opt.label}
-                      className={`speed-pill ${speedMs === opt.ms ? 'active' : ''}`}
+                      className={`speed-pill u-mono u-bold u-pointer ${speedMs === opt.ms ? 'active' : ''}`}
                       onClick={() => handleSetSpeed(opt.ms)}
                     >
                       {opt.label}
@@ -260,9 +261,9 @@ function Docs() {
                 </div>
               </div>
 
-              <div className="docs-sidebar-action-grid">
+              <div className="u-grid u-grid-2 u-gap-1 u-w-full" style={{ marginTop: 2 }}>
                 <button 
-                  className={`sidebar-action-btn ${autoScroll ? 'active-follow' : ''}`} 
+                  className={`p-btn p-btn-sm u-justify-center ${autoScroll ? 'c-ok' : ''}`} 
                   onClick={toggleAutoScroll}
                   title={autoScroll ? "Follow Mode Active: Auto-scrolls down to active typing line" : "Unfollow Mode Active: Free manual scroll without auto-scrolling"}
                 >
@@ -272,7 +273,7 @@ function Docs() {
 
                 {isStreaming && (
                   <button 
-                    className="sidebar-action-btn" 
+                    className="p-btn p-btn-sm u-justify-center" 
                     onClick={togglePause}
                     title={isPaused ? "Resume Animation" : "Pause Animation"}
                   >
@@ -283,7 +284,7 @@ function Docs() {
 
                 {isStreaming && (
                   <button 
-                    className="sidebar-action-btn" 
+                    className="p-btn p-btn-sm u-justify-center" 
                     onClick={handleSkip}
                     title="Skip to full document"
                   >
@@ -293,7 +294,7 @@ function Docs() {
                 )}
 
                 <button 
-                  className="sidebar-action-btn" 
+                  className="p-btn p-btn-sm u-justify-center" 
                   onClick={handleReplay}
                   title="Replay animation"
                 >
@@ -306,9 +307,9 @@ function Docs() {
         </div>
       </aside>
 
-      <main className="docs-main-content" ref={mainContentRef}>
+      <main className="docs-main-content u-flex-1 u-min-w-0 u-scroll-y t-bg" ref={mainContentRef}>
         {activeDoc ? (
-          <div className="docs-content-wrapper">
+          <div className="u-w-full" style={{ maxWidth: 1040 }}>
             <div className="markdown-body">
               <Markdown 
                 remarkPlugins={[remarkGfm, remarkMath]} 
@@ -409,15 +410,15 @@ function Docs() {
               </Markdown>
 
               {isStreaming && (
-                <div className="docs-stream-cursor-line">
+                <div className="docs-stream-cursor-line u-flex u-items-center u-gap-2 u-mt-4 u-mono u-text-sm t-brand">
                   <span className="docs-stream-cursor">▋</span>
-                  <span className="docs-stream-indicator-text">Writing telemetry stream...</span>
+                  <span className="p-label">Writing telemetry stream...</span>
                 </div>
               )}
             </div>
           </div>
         ) : (
-          <div className="docs-loading">Loading documentation...</div>
+          <div className="p-empty u-flex u-items-center u-justify-center u-h-full u-text-base">Loading documentation...</div>
         )}
       </main>
     </div>

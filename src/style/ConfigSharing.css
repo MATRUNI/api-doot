@@ -1,42 +1,3 @@
-.config-modal-surface {
-  width: 100%;
-  height: 90%;
-  max-width: 480px;
-  max-height: 90vh;
-}
-
-.config-modal-content {
-  width: auto;
-  min-height: 0;
-  align-items: stretch;
-}
-
-.config-header-row {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  margin-bottom: 16px;
-}
-
-.config-title-group {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-}
-
-.config-brand-icon {
-  color: var(--config-color);
-}
-
-.config-header-row h3 {
-  margin: 0;
-  font-size: 1rem;
-}
-
-.config-header-row .modal-close-corner-btn {
-  position: static;
-}
-
 .config-search-row {
   display: flex;
   gap: 8px;
@@ -114,12 +75,6 @@
   font-size: 0.85rem;
   font-weight: bold;
   color: var(--text-main);
-}
-
-.config-item-endpoint {
-  font-size: 0.7rem;
-  color: var(--text-muted);
-  font-family: 'Fira Code', monospace;
 }
 
 .config-action-btn {

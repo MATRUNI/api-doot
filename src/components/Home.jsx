@@ -4,6 +4,7 @@ import { Outlet, useNavigate, useLocation } from 'react-router-dom'
 import StartBootLoader from './StartBootLoader'
 import SystemFooter from './Footer'
 import { ContextMenuContext, ContextMenuProvider } from '../context/ContextMenuProvider'
+import { useConfirm } from '../context/ConfirmContext'
 import {
   RefreshCw,
   Copy,
@@ -25,6 +26,7 @@ import {
 
 function HomeContent() {
   const { openContextMenu, closeContextMenu, isOpen, anchor, copyToClipboard } = useContext(ContextMenuContext)
+  const { confirm } = useConfirm()
   const navigate = useNavigate()
   const location = useLocation()
 
@@ -89,6 +91,7 @@ function HomeContent() {
       return
     }
 
+    const vyomWin = typeof window !== 'undefined' ? window.vyom?.window : null
     const isLight = document.documentElement.classList.contains('light-theme')
     const isFullscreen = Boolean(document.fullscreenElement)
     const selectedText = window.getSelection()?.toString().trim() || ''
@@ -176,11 +179,13 @@ function HomeContent() {
         },
       },
       {
-        label: isFullscreen ? 'Exit Fullscreen' : 'Toggle Fullscreen',
+        label: vyomWin ? 'Toggle Maximize' : (isFullscreen ? 'Exit Fullscreen' : 'Toggle Fullscreen'),
         icon: isFullscreen ? Minimize : Maximize,
         shortcut: 'F11',
         onClick: () => {
-          if (!document.fullscreenElement) {
+          if (vyomWin?.toggleMaximize) {
+            vyomWin.toggleMaximize().catch(() => {})
+          } else if (!document.fullscreenElement) {
             document.documentElement.requestFullscreen().catch(() => {})
           } else {
             document.exitFullscreen().catch(() => {})
@@ -200,18 +205,20 @@ function HomeContent() {
         icon: Trash2,
         danger: true,
         onClick: () => {
-          if (
-            window.confirm(
-              'Are you sure you want to reset workspace cache? This will clear local preferences and reload.'
-            )
-          ) {
-            localStorage.clear()
-            window.location.reload()
-          }
+          confirm({
+            title: 'RESET_WORKSPACE_CACHE',
+            message: 'Are you sure you want to reset workspace cache? This will clear local preferences and reload.',
+            confirmLabel: 'RESET_CACHE',
+            danger: true,
+            onConfirm: () => {
+              localStorage.clear()
+              window.location.reload()
+            },
+          })
         },
       },
     ], { anchor: isBottomRight ? 'bottom-right' : null })
-  }, [isOpen, closeContextMenu, openContextMenu, navigate, copyToClipboard])
+  }, [isOpen, closeContextMenu, openContextMenu, navigate, copyToClipboard, confirm])
 
   // Direct keyboard shortcut listener to open context menu:
   // - Alt + M (Universal, works on all laptops)
@@ -265,17 +272,13 @@ function HomeContent() {
 
   return (
     <div
-      style={{
-        minHeight: '100dvh',
-        width: '100%',
-        display: 'flex',
-        flexDirection: 'column',
-      }}
+      className="u-flex u-flex-col u-w-full"
+      style={{ minHeight: '100dvh' }}
       onContextMenu={handle}
     >
       <NavBar />
 
-      <div style={{ flex: 1, display: 'flex', flexDirection: 'column' }}>
+      <div className="u-flex u-flex-col u-flex-1">
         <Suspense fallback={<StartBootLoader />}>
           <Outlet />
         </Suspense>

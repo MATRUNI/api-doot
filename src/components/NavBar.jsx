@@ -4,10 +4,9 @@ import '../style/NavBar.css';
 import { useLocation, useNavigate } from 'react-router-dom';
 import ThemeToggle from './ThemeToogle';
 import { UserContext } from '../context/UserContext';
-import { Search, X, Database, Book, Terminal, History, LogIn, User,MessageSquareCodeIcon, Server } from 'lucide-react';
-import appIcon from '../assets/apidoot-icon.png';
+import { Search, X, Database, Book, Terminal, History, User, MessageSquareCodeIcon, Minus, Square, Copy, Pin } from 'lucide-react';
+import SteedIcon from './SteedIcon';
 import { SocketContext } from '../context/SocketContext';
-import { ProxyContext } from '../context/ProxyContext';
 import { docsRegistry } from '../docs/index.js';
 import { appear } from '../animations/Motion';
 import { useTerminal } from '../context/TerminalContext';
@@ -19,11 +18,77 @@ function NavBar() {
     const [searchQuery, setSearchQuery] = useState('');
     const activeBtn = (path) => location.pathname === path;
     const { user } = useContext(UserContext);
-    const { isProxyRunning, proxyPort, isProxyModalOpen, setIsProxyModalOpen } = useContext(ProxyContext);
     const { isTerminalOpen, toggleTerminal } = useTerminal();
 
     const isChatActive = location.pathname === '/chat';
     const { stopRing } = useContext(SocketContext);
+
+    const vyomRawWin = typeof window !== 'undefined' ? window.vyom?.window : null;
+    const [isMobileOS, setIsMobileOS] = useState(() => (
+        typeof window !== 'undefined' && (
+            window.vyom?.platform === 'android' ||
+            window.vyom?.platform === 'ios' ||
+            /Android|iPhone|iPad|iPod/i.test(window.navigator?.userAgent || '')
+        )
+    ));
+
+    useEffect(() => {
+        const osInfoFn = typeof window !== 'undefined' ? window.vyom?.os?.info : null;
+        if (!osInfoFn) return;
+        let cancelled = false;
+        osInfoFn().then((info) => {
+            if (!cancelled && info?.platform) {
+                setIsMobileOS(info.platform === 'android' || info.platform === 'ios');
+            }
+        }).catch(() => {});
+        return () => { cancelled = true; };
+    }, []);
+
+    const vyomWin = vyomRawWin && !isMobileOS ? vyomRawWin : null;
+    const [isMaximized, setIsMaximized] = useState(false);
+    const [isPinned, setIsPinned] = useState(false);
+
+    useEffect(() => {
+        if (!vyomWin?.isMaximized) return;
+        vyomWin.isMaximized().then((max) => setIsMaximized(Boolean(max))).catch(() => {});
+    }, [vyomWin]);
+
+    const isInteractiveTarget = (target) =>
+        Boolean(target.closest('button, input, a, .nav-group, .btn, .terminal-nav-trigger, .proxy-indicator, #profile, .search, .vyom-win-btn, #logo, [role="button"]'));
+
+    const handleToggleMaximize = async () => {
+        if (!vyomWin) return;
+        try {
+            await vyomWin.toggleMaximize?.();
+            if (vyomWin.isMaximized) {
+                const max = await vyomWin.isMaximized();
+                setIsMaximized(Boolean(max));
+            } else {
+                setIsMaximized((prev) => !prev);
+            }
+        } catch {}
+    };
+
+    const handleTogglePin = async () => {
+        if (!vyomWin?.setAlwaysOnTop) return;
+        const next = !isPinned;
+        try {
+            await vyomWin.setAlwaysOnTop(next);
+            setIsPinned(next);
+        } catch {}
+    };
+
+    const handleNavMouseDown = (e) => {
+        if (!vyomWin || e.button !== 0) return;
+        if (isInteractiveTarget(e.target)) return;
+        vyomWin.startDrag?.().catch(() => {});
+    };
+
+    const handleNavDoubleClick = (e) => {
+        if (!vyomWin) return;
+        if (isInteractiveTarget(e.target)) return;
+        handleToggleMaximize();
+    };
 
     useEffect(() => {
       if (!isChatActive) {
@@ -63,12 +128,14 @@ function NavBar() {
     return (
         <>
         <motion.nav id="utility-nav" 
-        className={isChatActive ? 'chat-workspace-active' : ''}
+        className={`${isChatActive ? 'chat-workspace-active' : ''} ${vyomWin ? 'vyom-frameless-nav' : ''}`.trim()}
+        onMouseDown={handleNavMouseDown}
+        onDoubleClick={handleNavDoubleClick}
         initial="hidden"
         animate="visible"
         {...appear}>
             <div className="nav-group" onClick={() => { navigate('/'); }}>
-                <span id="logo"><img src={appIcon} alt="APIDoot" className="brand-logo-icon" /> APIDoot<sub>v{(import.meta.env.VITE_VERSION)}</sub></span>
+                <span id="logo"><SteedIcon className="brand-logo-icon" /> APIDoot<sub>v{(import.meta.env.VITE_VERSION)}</sub></span>
             </div>
 
             <div className="nav-group main-links">
@@ -76,7 +143,7 @@ function NavBar() {
                 <button className={`btn ${activeBtn('/docs') ? 'active' : ""}`} onClick={() => navigate('/docs')} ><Book size={14}/> Docs</button>
                 <button className={`btn ${activeBtn('/console') ? 'active' : ""}`} onClick={() => navigate('/console')} ><History size={14}/> Console</button>
                 {user&&(<button className={`btn ${activeBtn('/chat') ? 'active' : ""}`} onClick={() => navigate('/chat')}><MessageSquareCodeIcon size={14}/>Chat</button>)}
-                <button className="btn fetch-trigger" onClick={() => { navigate('/fetch'); }}><Database size={14}/> Fetch Data</button>
+                <button className={`btn fetch-trigger ${activeBtn('/fetch') ? 'active' : ''}`} onClick={() => { navigate('/fetch'); }}><Database size={14}/> Fetch Data</button>
             </div>
 
             <div className="nav-group">
@@ -89,79 +156,113 @@ function NavBar() {
                     <span className="terminal-nav-text">CLI</span>
                     <span className="terminal-nav-badge">Ctrl+`</span>
                 </div>
-                <div 
-                    className={`proxy-indicator ${isProxyRunning ? 'active' : 'offline'}`}
-                    onClick={() => setIsProxyModalOpen(true)}
-                    title={isProxyRunning ? `Sankram Proxy is active on :${proxyPort || 17777} (⚡ Powered by Sankram)` : "Sankram Proxy is offline (⚡ Powered by Sankram - Click to setup)"}
-                >
-                    <Server size={14} className="proxy-icon" />
-                    <span className="proxy-text">{isProxyRunning ? 'Active' : 'Offline'}</span>
-                </div>
                 <div className='search'>
                     <input type="text" placeholder='⌘ + K to Search' readOnly onClick={() => setIsSearchOpen(true)} />
                     <Search className="search-icon" size={18} onClick={() => setIsSearchOpen(true)} />
                 </div>
                 <div id='profile-panel'>
-                    <div id='profile' onClick={handleProfileClick}>
-                        <div className="avatar">{user?<User/>:<LogIn size={17}/>}</div>
-                        <span>{user ? user.username : "Login"}</span>
+                    <div id='profile' className={!user ? 'is-guest' : ''} onClick={handleProfileClick}>
+                        {user ? (
+                            <>
+                                <div className="avatar"><User /></div>
+                                <span>{user.username}</span>
+                            </>
+                        ) : (
+                            <span className="p-btn p-btn-sm p-btn-primary" style={{ padding: '4px 10px' }}>Login</span>
+                        )}
                     </div>
                 </div>
             </div>
             
-            <ThemeToggle location='nav'/>
+            <div className="nav-right-actions">
+                <ThemeToggle location='nav'/>
+                {vyomWin && (
+                    <div className="nav-group vyom-window-controls" aria-label="Window controls">
+                        <button
+                            type="button"
+                            className={`vyom-win-btn vyom-pin-btn ${isPinned ? 'active' : ''}`}
+                            onClick={handleTogglePin}
+                            title={isPinned ? 'Unpin window' : 'Always on top'}
+                        >
+                            <Pin size={13} />
+                        </button>
+                        <button
+                            type="button"
+                            className="vyom-win-btn"
+                            onClick={() => vyomWin.minimize?.()}
+                            title="Minimize"
+                        >
+                            <Minus size={14} />
+                        </button>
+                        <button
+                            type="button"
+                            className="vyom-win-btn"
+                            onClick={handleToggleMaximize}
+                            title={isMaximized ? 'Restore' : 'Maximize'}
+                        >
+                            {isMaximized ? <Copy size={12} /> : <Square size={12} />}
+                        </button>
+                        <button
+                            type="button"
+                            className="vyom-win-btn vyom-close-btn"
+                            onClick={() => vyomWin.close?.()}
+                            title="Close"
+                        >
+                            <X size={14} />
+                        </button>
+                    </div>
+                )}
+            </div>
+            {vyomWin && <div className="vyom-drag-strip" aria-hidden="true" />}
         </motion.nav>
         
         <AnimatePresence>
         {isSearchOpen && (
-            <div className="modal-backdrop" onClick={() => setIsSearchOpen(false)}>
+            <div className="p-modal-backdrop" onClick={() => setIsSearchOpen(false)}>
                 <motion.div 
-                    className="modal-surface search-modal-surface" 
+                    className="p-modal-surface u-flex u-flex-col" 
+                    style={{ maxWidth: 500, maxHeight: '85vh' }}
                     onClick={(e) => e.stopPropagation()}
                     initial={{ opacity: 0, scale: 0.95, y: 10 }}
                     animate={{ opacity: 1, scale: 1, y: 0 }}
                     exit={{ opacity: 0, scale: 0.95, y: 10 }}
                     transition={{ duration: 0.2, ease: "easeOut" }}
                 >
-                    <div className="modal-interior-content">
-                        <div className="config-header-row">
-                            <div className="config-title-group" style={{ flex: 1 }}>
-                                <Search size={18} className="config-brand-icon" />
-                                <input 
-                                    type="text" 
-                                    placeholder="Search documentation..." 
-                                    autoFocus
-                                    className="modal-input search-modal-input"
-                                    value={searchQuery}
-                                    onChange={(e) => setSearchQuery(e.target.value)}
-                                />
-                            </div>
-                            <button className="modal-close-corner-btn" onClick={() => setIsSearchOpen(false)} title="Close Panel (ESC)">
-                                <X size={16} />
-                                <span>ESC</span>
-                            </button>
+                    <div className="p-toolbar">
+                        <div className="u-flex u-items-center u-gap-2 u-flex-1 u-min-w-0">
+                            <Search size={18} className="t-brand u-shrink-0" />
+                            <input 
+                                type="text" 
+                                placeholder="Search documentation..." 
+                                autoFocus
+                                className="search-modal-input"
+                                value={searchQuery}
+                                onChange={(e) => setSearchQuery(e.target.value)}
+                            />
                         </div>
-                        
-                        {searchQuery && (
-                            <div className="shared-inbox-feed search-results-container">
-                                {searchResults.length > 0 ? (
-                                    searchResults.map(doc => (
-                                        <div key={doc.id} className="shared-item-card clickable-card" onClick={() => handleResultClick(doc.id)}>
-                                            <div className="shared-item-header">
-                                                <span className="shared-sender"><strong>{doc.title}</strong></span>
-                                            </div>
-                                            <div className="shared-item-message result-desc">{doc.description}</div>
-                                        </div>
-                                    ))
-                                ) : (
-                                    <div className="config-empty-state">
-                                        <Terminal size={24} className="config-empty-icon" />
-                                        <p>No results found for "{searchQuery}"</p>
-                                    </div>
-                                )}
-                            </div>
-                        )}
+                        <button type="button" className="p-btn p-btn-sm p-btn-danger" onClick={() => setIsSearchOpen(false)} title="Close Panel (ESC)">
+                            <X size={15} />
+                            <span>ESC</span>
+                        </button>
                     </div>
+                    
+                    {searchQuery && (
+                        <div className="u-flex u-flex-col u-gap-2 u-scroll-y u-p-4" style={{ maxHeight: 320 }}>
+                            {searchResults.length > 0 ? (
+                                searchResults.map(doc => (
+                                    <div key={doc.id} className="p-card p-card-hover u-p-3 u-flex u-flex-col u-gap-1 u-pointer" onClick={() => handleResultClick(doc.id)}>
+                                        <span className="u-text-sm u-semibold t-text">{doc.title}</span>
+                                        <span className="u-text-xs u-muted">{doc.description}</span>
+                                    </div>
+                                ))
+                            ) : (
+                                <div className="p-empty u-flex u-flex-col u-items-center u-gap-2">
+                                    <Terminal size={24} style={{ opacity: 0.5 }} />
+                                    <p style={{ margin: 0 }}>No results found for "{searchQuery}"</p>
+                                </div>
+                            )}
+                        </div>
+                    )}
                 </motion.div>
             </div>
         )}

@@ -27,10 +27,10 @@ export default function NetworkWaterfall({ timing, totalTime }) {
 
   if (!timing) {
     return (
-      <div className="waterfall-empty-container">
-        <Activity size={32} className="waterfall-empty-icon" />
-        <div className="waterfall-empty-title">No Network Telemetry</div>
-        <div className="waterfall-empty-desc">
+      <div className="p-empty u-flex u-flex-col u-items-center u-justify-center u-h-full">
+        <Activity size={32} className="t-brand u-mb-3" style={{ opacity: 0.6 }} />
+        <div className="u-text-sm u-bold t-text u-mb-1">No Network Telemetry</div>
+        <div className="u-text-xs u-muted" style={{ maxWidth: 400, lineHeight: 1.5 }}>
           Dispatch an API request to profile high-precision connection phases and latency waterfall.
         </div>
       </div>
@@ -157,35 +157,35 @@ export default function NetworkWaterfall({ timing, totalTime }) {
   const isProxyActive = timing.isProxy || source.includes('Proxy') || source.includes('vlang');
 
   return (
-    <div className="waterfall-container">
+    <div className="waterfall-container u-flex u-flex-col u-gap-3 u-scroll-y u-h-full u-mono t-text t-bg">
       {/* 1. COMPACT INTEGRATED HEADER */}
-      <div className="waterfall-header-row">
-        <div className="waterfall-meta-left">
-          <div className="waterfall-total-badge">
-            <span className="total-ms">{total}</span>
-            <span className="total-unit">ms</span>
+      <div className="waterfall-header-row u-flex u-justify-between u-items-center u-flex-wrap u-gap-2">
+        <div className="waterfall-meta-left u-flex u-items-center u-gap-2 u-flex-wrap">
+          <div className="waterfall-total-badge u-flex u-bold" style={{ alignItems: 'baseline', gap: 3 }}>
+            <span className="total-ms t-brand">{total}</span>
+            <span className="total-unit u-muted">ms</span>
           </div>
 
-          <div className="waterfall-meta-tags">
-            <span className="storage-pill">
+          <div className="waterfall-meta-tags u-flex u-items-center u-gap-1 u-flex-wrap">
+            <span className="p-pill p-pill-sm">
               <span className={`live-pulse-dot ${isProxyActive ? 'active' : 'direct'}`} />
               {isProxyActive ? 'Proxy' : 'Browser Direct'}
             </span>
-            <span className="storage-pill">
+            <span className="p-pill p-pill-sm">
               {protocol.split(' ')[0]}
             </span>
-            <span className="storage-pill dominant-tag-pill">
-              <Zap size={10} className="dominant-icon" />
+            <span className="p-pill p-pill-sm t-config t-border-config">
+              <Zap size={10} className="t-config" style={{ marginRight: 2 }} />
               {bottleneck.toUpperCase()} ({percentages[bottleneck] || 0}%)
             </span>
           </div>
         </div>
 
-        <div className="waterfall-actions-right">
-          <div className="format-toggle" style={{ margin: 0 }}>
+        <div className="waterfall-actions-right u-flex u-items-center u-gap-1 u-flex-wrap">
+          <div className="p-panel u-flex u-items-center" style={{ padding: 2 }}>
             <button
               type="button"
-              className={`format-btn ${viewMode === 'cascade' ? 'active' : ''}`}
+              className={`p-btn p-btn-sm ${viewMode === 'cascade' ? 'p-btn-primary' : 'p-btn-ghost'}`}
               onClick={() => setViewMode('cascade')}
               title="Chronological Cascading Timeline"
             >
@@ -193,7 +193,7 @@ export default function NetworkWaterfall({ timing, totalTime }) {
             </button>
             <button
               type="button"
-              className={`format-btn ${viewMode === 'spectrum' ? 'active' : ''}`}
+              className={`p-btn p-btn-sm ${viewMode === 'spectrum' ? 'p-btn-primary' : 'p-btn-ghost'}`}
               onClick={() => setViewMode('spectrum')}
               title="Unified Stacked Spectrum Bar"
             >
@@ -203,7 +203,7 @@ export default function NetworkWaterfall({ timing, totalTime }) {
 
           <button
             type="button"
-            className="copy-btn"
+            className="p-btn p-btn-sm t-brand t-border-brand"
             onClick={handleCopyAscii}
             title="Copy ASCII breakdown"
           >
@@ -212,7 +212,7 @@ export default function NetworkWaterfall({ timing, totalTime }) {
           </button>
           <button
             type="button"
-            className="copy-btn"
+            className="p-btn p-btn-sm t-brand t-border-brand"
             onClick={handleCopyJson}
             title="Copy timing JSON"
           >
@@ -223,8 +223,8 @@ export default function NetworkWaterfall({ timing, totalTime }) {
       </div>
 
       {/* 2. SLIM BUDGET RATIO STRIP */}
-      <div className="waterfall-budget-strip">
-        <div className="budget-multi-track">
+      <div className="waterfall-budget-strip p-card u-flex u-flex-col u-gap-2">
+        <div className="budget-multi-track u-flex u-w-full u-overflow-hidden t-input">
           <div 
             className="budget-seg handshake" 
             style={{ width: `${handshakePct}%` }}
@@ -241,21 +241,21 @@ export default function NetworkWaterfall({ timing, totalTime }) {
             title={`Transfer: ${transferTime}ms (${transferPct}%)`}
           />
         </div>
-        <div className="budget-strip-labels">
-          <span className="budget-label handshake">
+        <div className="budget-strip-labels u-flex u-items-center u-flex-wrap">
+          <span className="budget-label handshake u-inline-flex u-items-center u-muted">
             <span className="dot" /> Handshake: {handshakeTime}ms ({handshakePct}%)
           </span>
-          <span className="budget-label compute">
+          <span className="budget-label compute u-inline-flex u-items-center u-muted">
             <span className="dot" /> Compute: {computeTime}ms ({computePct}%)
           </span>
-          <span className="budget-label transfer">
+          <span className="budget-label transfer u-inline-flex u-items-center u-muted">
             <span className="dot" /> Transfer: {transferTime}ms ({transferPct}%)
           </span>
         </div>
       </div>
 
       {/* 3. TIMELINE CANVAS */}
-      <div className="waterfall-canvas-card">
+      <div className="waterfall-canvas-card p-card u-flex u-flex-col u-gap-2">
         {/* Timeline Axis Rulers (Desktop) */}
         <div className="timeline-axis-row">
           <div className="axis-label-spacer">PHASE</div>
@@ -369,11 +369,11 @@ export default function NetworkWaterfall({ timing, totalTime }) {
 
             <div className="spectrum-cards-grid">
               {phases.map((phase) => (
-                <div key={phase.key} className="spectrum-phase-pill">
-                  <div className="pill-dot" style={{ backgroundColor: phase.color }} />
-                  <div className="pill-content">
-                    <span className="pill-name">{phase.name}</span>
-                    <span className="pill-val">{phase.dur}ms <small>({phase.pct}%)</small></span>
+                <div key={phase.key} className="spectrum-phase-pill p-panel u-flex u-items-center u-gap-2">
+                  <div className="pill-dot u-shrink-0" style={{ backgroundColor: phase.color }} />
+                  <div className="u-flex u-flex-col" style={{ gap: 1 }}>
+                    <span className="u-semibold t-text">{phase.name}</span>
+                    <span className="u-bold t-text">{phase.dur}ms <small className="u-muted" style={{ fontWeight: 400 }}>({phase.pct}%)</small></span>
                   </div>
                 </div>
               ))}

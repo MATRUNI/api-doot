@@ -3,63 +3,19 @@
   bottom: var(--workspace-btn-bottom, 24px);
   left: 24px;
   z-index: 998;
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  background: var(--card-bg, #141414);
-  border: 1px solid var(--border-color, #27272a);
   padding: 8px 14px;
-  border-radius: 9999px;
-  color: var(--text-main, #ffffff);
-  cursor: pointer;
+  border-radius: var(--radius-pill);
+  color: var(--text-main);
   box-shadow: 0 4px 20px rgba(0, 0, 0, 0.4);
-  -webkit-backdrop-filter: blur(12px);
-  backdrop-filter: blur(12px);
-  transition: border-color 0.2s ease, color 0.2s ease, box-shadow 0.2s ease, transform 0.2s ease, background-color 0.2s ease;
-  -webkit-user-select: none;
-  font-family: 'Geist', 'Inter', sans-serif;
-  font-size: 0.8rem;
-  font-weight: 500;
-  outline: none;
+  transition: border-color 0.2s ease, color 0.2s ease, box-shadow 0.2s ease, transform 0.2s ease;
 }
 
 .floating-shared-badge:hover,
 .floating-shared-badge:focus-visible {
-  border-color: var(--brand-color, #a855f7);
-  color: var(--brand-color, #a855f7);
-  box-shadow: 0 0 0 2px rgba(168, 85, 247, 0.3), 0 4px 20px rgba(0, 0, 0, 0.5);
+  border-color: var(--brand-color);
+  color: var(--brand-color);
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--brand-color) 30%, transparent), 0 4px 20px rgba(0, 0, 0, 0.5);
   transform: translateY(-2px);
-}
-
-.floating-badge-icon {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  color: var(--brand-color, #a855f7);
-}
-
-.floating-badge-text {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  font-size: 0.8rem;
-  font-weight: 600;
-}
-
-.floating-badge-count {
-  background: var(--brand-color, #a855f7);
-  color: white;
-  font-size: 0.7rem;
-  font-weight: bold;
-  padding: 2px 6px;
-  border-radius: 10px;
-  min-width: 18px;
-  text-align: center;
-}
-
-.floating-badge-sparkle {
-  color: var(--brand-color, #a855f7);
-  opacity: 0.8;
 }
 
 @media (max-width: 1220px) {
@@ -70,7 +26,6 @@
   }
 }
 
-/* In Chat on mobile/small screens, position triggers above the bottom chat input bar */
 @media (max-width: 768px) {
   body:has(.chat-workbench) .floating-shared-badge,
   body:has(.comm-shell-wrapper) .floating-shared-badge {

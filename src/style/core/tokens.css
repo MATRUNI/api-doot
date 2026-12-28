@@ -1,0 +1,38 @@
+:root {
+  /* Spacing Scale */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 20px;
+  --space-6: 24px;
+  --space-8: 32px;
+
+  /* Radius Scale */
+  --radius-xs: 4px;
+  --radius-sm: 6px;
+  --radius-md: 10px;
+  --radius-lg: 14px;
+  --radius-pill: 999px;
+
+  /* Z-Index Layers */
+  --z-base: 1;
+  --z-sticky: 20;
+  --z-nav: 1010;
+  --z-modal: 2000;
+  --z-context: 9999;
+  --z-toast: 10000;
+
+  /* Semantic Status Colors */
+  --status-ok: #49cc90;
+  --status-warn: #f59e0b;
+  --status-err: #f85149;
+  --status-info: #38bdf8;
+
+  /* HTTP Method Colors */
+  --method-get: #38bdf8;
+  --method-post: #49cc90;
+  --method-put: #f59e0b;
+  --method-patch: #a855f7;
+  --method-delete: #f85149;
+}

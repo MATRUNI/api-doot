@@ -470,7 +470,7 @@ function Endpoints() {
   return (
     <>
       <motion.div 
-        className={`tabs-wrapper`}
+        className="tabs-wrapper u-flex u-items-center u-w-full u-scroll-x u-relative"
         variants={tabVariants}
         initial="hidden"
         animate="visible"
@@ -524,7 +524,7 @@ function Endpoints() {
               role="tab"
               tabIndex={0}
               aria-selected={isActive}
-              className={`tab-item ${isActive ? "active" : ""}`}
+              className={`tab-item u-flex u-items-center u-gap-2 u-pointer u-select-none u-relative u-overflow-hidden ${isActive ? "active" : ""}`}
               onClick={() => handleTabSwitch(tabId)}
               onContextMenu={(e) => handleTabContext(e, tabId)}
               onKeyDown={(e) => {
@@ -555,7 +555,7 @@ function Endpoints() {
               onTouchCancel={handleTouchEnd}
               variants={tabItemVariants}
             >
-              <span className={`tab-method-pill tab-method-${tabData.method}`}>
+              <span className={`p-badge m-${String(tabData.method || 'GET').toLowerCase()}`} style={{ fontSize: '0.65rem', padding: '2px 5px' }}>
                 {tabData.method}
               </span>
 
@@ -571,13 +571,13 @@ function Endpoints() {
                   onClick={(e) => e.stopPropagation()}
                 />
               ) : (
-                <span className="tab-label-text" title={tabData.url}>
+                <span className="tab-label-text u-mono u-truncate" title={tabData.url}>
                   {displayPath}
                 </span>
               )}
 
               <button
-                className="tab-close-btn"
+                className="tab-close-btn u-flex u-items-center u-justify-center u-pointer"
                 onClick={(e) => handleCloseTab(e, tabId)}
                 title="Close Tab"
               >
@@ -586,22 +586,22 @@ function Endpoints() {
             </motion.div>
           );
         })}
-        <button className="add-tab-btn" onClick={handleAddTab} title="New Tab">
+        <button className="add-tab-btn u-flex u-items-center u-justify-center u-pointer" onClick={handleAddTab} title="New Tab">
           <TbPlus size={16} />
         </button>
       </motion.div>
       {isMobile ? (
-        <div className="workbench-container workbench-mobile">
+        <div className="workbench-container workbench-mobile u-flex u-w-full t-bg">
           <RequestBuilder scrollToResponse={scrollToResponse} />
-          <div className="separator">
+          <div className="separator u-flex u-items-center">
             <GripHorizontal size={18} />
           </div>
           <ResponseViewer ref={responseRef} isMobile={isMobile} />
         </div>
       ) : (
-        <Group orientation="horizontal" className="workbench-container">
+        <Group orientation="horizontal" className="workbench-container u-flex u-w-full t-bg">
           <RequestBuilder scrollToResponse={scrollToResponse} />
-          <Separator className="separator">
+          <Separator className="separator u-flex u-items-center">
             <GripVertical size={18} />
           </Separator>
           <ResponseViewer ref={responseRef} isMobile={isMobile} />

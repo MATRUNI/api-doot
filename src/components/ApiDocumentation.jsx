@@ -14,7 +14,8 @@ import {
   Sparkles, 
   X, 
   Code, 
-  FileText 
+  FileText,
+  Menu
 } from 'lucide-react';
 import { generateCodeSnippet } from '../utils/codeGenerators';
 
@@ -35,6 +36,7 @@ export default function ApiDocumentation({ apiConfig, onClose }) {
   
   const [bodyPayload, setBodyPayload] = useState("");
   const [isLoading] = useState(false);
+  const [isSidebarOpen, setIsSidebarOpen] = useState(false);
   const { setURL, setMethod } = useContext(RequestContext);
   const { handleAddTab } = useContext(TabContext) || {};
   const { openContextMenu, copyToClipboard } = useContext(ContextMenuContext);
@@ -43,6 +45,7 @@ export default function ApiDocumentation({ apiConfig, onClose }) {
 
   const handleTabChange = useCallback((ep) => {
     setActiveTab(ep.id);
+    setIsSidebarOpen(false);
 
     // 1. Extract and map Path Variables (e.g., /:id)
     const segments = ep.path.split('/');
@@ -356,48 +359,81 @@ export default function ApiDocumentation({ apiConfig, onClose }) {
   ]);
 
   return (
-    <div className="api-container" onContextMenu={handleContentContextMenu}>
-      <div className="api-sidebar">
-        <h2 className="api-brand-title">{title}</h2>
-        <p className="api-base-url">Base URL: <code>{baseUrl}</code></p>
-        <nav className="api-nav">
+    <div className="api-container u-flex u-flex-1 u-overflow-hidden u-sans" onContextMenu={handleContentContextMenu}>
+      <div
+        className={`api-sidebar-backdrop ${isSidebarOpen ? 'open' : ''}`}
+        onClick={() => setIsSidebarOpen(false)}
+      />
+
+      <aside className={`api-sidebar t-input u-shrink-0 u-flex u-flex-col ${isSidebarOpen ? 'open' : ''}`}>
+        <div className="u-flex u-items-start u-justify-between u-gap-2" style={{ marginBottom: 4 }}>
+          <h2 className="u-text-lg u-bold t-text" style={{ margin: 0 }}>{title}</h2>
+          <button
+            type="button"
+            className="api-sidebar-close p-btn p-btn-sm p-btn-ghost u-shrink-0"
+            onClick={() => setIsSidebarOpen(false)}
+            aria-label="Close endpoints menu"
+          >
+            <X size={16} />
+          </button>
+        </div>
+        <p className="api-base-url u-text-xs u-muted">Base URL: <code className="p-code t-brand u-break-all">{baseUrl}</code></p>
+        <div className="u-flex u-items-center u-justify-between u-mb-2">
+          <span className="p-label">Endpoints</span>
+          <span className="p-pill p-pill-sm">{endpoints.length}</span>
+        </div>
+        <nav className="api-nav u-flex u-flex-col u-gap-2 u-flex-1 u-scroll-y">
           {endpoints.map((ep) => (
             <button 
               key={ep.id} 
-              className={`api-nav-item ${activeTab === ep.id ? 'active' : ''}`}
+              className={`api-nav-item u-flex u-items-center u-w-full u-pointer ${activeTab === ep.id ? 'active' : ''}`}
               onClick={() => handleTabChange(ep)}
               onContextMenu={(e) => handleEndpointItemContextMenu(e, ep)}
             >
-              <span className={`api-badge ${ep.method}`}>{ep.method}</span>
-              <span className="api-nav-path">{ep.path}</span>
+              <span className={`p-badge m-${String(ep.method || 'GET').toLowerCase()} u-shrink-0`} style={{ minWidth: 45, justifyContent: 'center' }}>{ep.method}</span>
+              <span className="api-nav-path u-mono u-truncate">{ep.path}</span>
             </button>
           ))}
         </nav>
-      </div>
+      </aside>
 
-      <div className="api-main-content">
+      <div className="api-main-wrapper u-flex u-flex-col u-flex-1 u-min-w-0 u-overflow-hidden">
+        <div className="api-mobile-bar t-input u-border-b u-items-center u-gap-2 u-shrink-0">
+          <button
+            type="button"
+            className="p-btn p-btn-icon u-shrink-0"
+            onClick={() => setIsSidebarOpen(true)}
+            aria-label={`Open endpoints menu (${endpoints.length})`}
+            title={`Endpoints (${endpoints.length})`}
+          >
+            <Menu size={16} />
+          </button>
+          <span className="u-text-sm u-bold t-text u-truncate">{title}</span>
+        </div>
+
+        <div className="api-main-content t-card u-flex-1 u-min-w-0 u-scroll-y">
         {activeTab && currentEp ? (
-          <div>
-            <div className="api-doc-header">
-              <span className={`api-badge-large ${currentEp.method}`}>{currentEp.method}</span>
-              <h2 className="api-endpoint-heading">{currentEp.path}</h2>
+          <div className="u-w-full u-min-w-0">
+            <div className="api-doc-header u-flex u-items-center u-gap-3 u-border-b u-mb-4">
+              <span className={`p-badge m-${String(currentEp.method || 'GET').toLowerCase()} u-text-sm`}>{currentEp.method}</span>
+              <h2 className="u-mono t-text u-break-all" style={{ margin: 0, fontSize: '1.25rem' }}>{currentEp.path}</h2>
             </div>
             
-            <p className="api-description">{currentEp.description}</p>
+            <p className="u-muted u-text-sm u-mb-4" style={{ lineHeight: 1.6, marginTop: 0 }}>{currentEp.description}</p>
 
             {/* 1. Render Path Variables Inputs */}
             {Object.keys(pathParams).length > 0 && (
-              <div className="api-section">
-                <h4 className="api-section-heading">Path Variables</h4>
-                <div className="api-param-grid">
+              <div className="u-mb-4">
+                <h4 className="p-label u-mb-2" style={{ marginTop: 0 }}>Path Variables</h4>
+                <div className="api-param-grid p-panel">
                   {Object.keys(pathParams).map((param) => (
-                    <div key={param} className="api-input-group">
-                      <label className="api-input-label">{param}</label>
+                    <div key={param} className="u-flex u-flex-col u-gap-1">
+                      <label className="p-label">{param}</label>
                       <input 
                         type="text" 
                         value={pathParams[param]} 
                         onChange={(e) => handlePathParamChange(param, e.target.value)}
-                        className="api-text-input"
+                        className="p-input u-mono u-text-xs t-card"
                       />
                     </div>
                   ))}
@@ -405,22 +441,22 @@ export default function ApiDocumentation({ apiConfig, onClose }) {
               </div>
             )}
 
-            {/* 2. Render Dynamic Query Parameters Inputs (Matches your original CSS layout rules) */}
+            {/* 2. Render Dynamic Query Parameters Inputs */}
             {Object.keys(queryParams).length > 0 && (
-              <div className="api-section">
-                <h4 className="api-section-heading">Query Parameters</h4>
-                <div className="api-param-grid">
+              <div className="u-mb-4">
+                <h4 className="p-label u-mb-2" style={{ marginTop: 0 }}>Query Parameters</h4>
+                <div className="api-param-grid p-panel">
                   {Object.keys(queryParams).map((param) => (
-                    <div key={param} className="api-input-group">
-                      <label className="api-input-label">
-                        {param} <span style={{ color: 'var(--brand-green)', fontSize: '9px' }}>?</span>
+                    <div key={param} className="u-flex u-flex-col u-gap-1">
+                      <label className="p-label">
+                        {param} <span className="t-green" style={{ fontSize: '9px' }}>?</span>
                       </label>
                       <input 
                         type="text" 
                         value={queryParams[param]} 
                         placeholder={currentEp.queryParams.find(q => q.name === param)?.placeholder || ''}
                         onChange={(e) => handleQueryParamChange(param, e.target.value)}
-                        className="api-text-input"
+                        className="p-input u-mono u-text-xs t-card"
                       />
                     </div>
                   ))}
@@ -430,34 +466,43 @@ export default function ApiDocumentation({ apiConfig, onClose }) {
 
             {/* 3. Render JSON Payload Request Modification */}
             {currentEp.body && (
-              <div className="api-section">
-                <h4 className="api-section-heading">Interactive JSON Payload Body</h4>
+              <div className="u-mb-4">
+                <h4 className="p-label u-mb-2" style={{ marginTop: 0 }}>Interactive JSON Payload Body</h4>
                 <textarea
                   value={bodyPayload}
                   onChange={(e) => setBodyPayload(e.target.value)}
-                  className="api-textarea"
+                  className="p-input u-mono u-text-xs t-code"
+                  style={{ resize: 'vertical' }}
                   rows={8}
                 />
               </div>
             )}
 
             {/* Dynamic Live Compilation Preview Target */}
-            <div className="api-execution-bar">
-              <div className="api-url-preview-container">
-                <span className="api-url-label">Target Request Endpoint:</span>
-                <code className="api-code-text">{computeComputedUrl()}</code>
+            <div className="api-execution-bar p-panel u-flex u-justify-between u-items-center u-gap-4 u-mb-4">
+              <div className="u-flex u-flex-col u-gap-2 u-min-w-0 u-flex-1">
+                <span className="p-label">Target Request Endpoint:</span>
+                <code className="u-mono t-brand u-text-xs u-scroll-x" style={{ whiteSpace: 'nowrap' }}>{computeComputedUrl()}</code>
               </div>
-              <button onClick={executeApiCall} disabled={isLoading} className="api-send-button">
+              <button onClick={executeApiCall} disabled={isLoading} className="p-btn p-btn-primary u-shrink-0">
                 {isLoading ? "Executing..." : "Configure To Endpoints"}
               </button>
             </div>
 
             {/* Response Console Display Panel */}
-            <div className="api-section">
-              <h4 className="api-section-heading">
-                Server Response Output {simulatedResponse && !simulatedResponse.error && <span className="api-status-ok">200 OK</span>}
+            <div className="u-mb-4">
+              <h4 className="p-label u-flex u-justify-between u-items-center u-mb-2" style={{ marginTop: 0 }}>
+                <span>Server Response Output</span>
+                {simulatedResponse && !simulatedResponse.error && <span className="p-pill p-pill-sm c-ok">200 OK</span>}
               </h4>
-              <pre className="api-json-response">
+              <pre
+                className="api-json-response p-panel t-code u-mono u-text-xs u-scroll-x"
+                style={{
+                  margin: 0,
+                  padding: 16,
+                  ...(simulatedResponse ? {} : { whiteSpace: 'pre-wrap', wordBreak: 'break-word' })
+                }}
+              >
                 {simulatedResponse 
                   ? JSON.stringify(simulatedResponse, null, 2) 
                   : "// Click \"Configure To Endpoints\" above to seed active sandbox arguments."
@@ -466,11 +511,12 @@ export default function ApiDocumentation({ apiConfig, onClose }) {
             </div>
           </div>
         ) : (
-          <div className="api-welcome-state">
-            <h3>API Documentation Portal</h3>
-            <p>Select an endpoint from the menu to explore its properties, parameters, and interactive structural outputs.</p>
+          <div className="p-empty u-flex u-flex-col u-justify-center u-items-center u-h-full">
+            <h3 className="t-text" style={{ margin: '0 0 8px 0' }}>API Documentation Portal</h3>
+            <p className="u-muted u-text-sm" style={{ margin: 0 }}>Select an endpoint from the menu to explore its properties, parameters, and interactive structural outputs.</p>
           </div>
         )}
+        </div>
       </div>
     </div>
   );

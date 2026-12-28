@@ -2,6 +2,7 @@ import { ArrayToObject } from './ArrayToObject.js';
 import { prepareRequest } from '../utils/requestUtils.js';
 import APIMask from '../utils/APIMask.js';
 import { customFetch } from './customFetch.js';
+import { hasVyomHttp, vyomFetch } from '../utils/vyomHttp.js';
 import { contentTypeHandlers } from './contentTypeHandler.js';
 import { calculateLatencyWaterfall } from '../utils/networkTiming.js';
 
@@ -154,24 +155,31 @@ export function createStressRunner(config = {}) {
         ...(shouldUseProxy ? { credentials: 'include' } : {})
       };
 
+      const runDirectOrNative = () => {
+        if (hasVyomHttp() && !isMasked) {
+          return vyomFetch(targetUrl, { ...fetchOpts, timeoutMs });
+        }
+        return isMasked
+          ? customFetch(targetUrl, fetchOpts)
+          : fetch(targetUrl, fetchOpts);
+      };
+
       let res;
       if (shouldUseProxy) {
         try {
           res = await fetch(proxyUrl, fetchOpts);
         } catch (proxyError) {
-          // If proxy drops or is unreachable, fall back to direct/custom fetch
-          res = isMasked
-            ? await customFetch(targetUrl, fetchOpts)
-            : await fetch(targetUrl, fetchOpts);
+          // If proxy drops or is unreachable, fall back to Vyom native HTTP or direct/custom fetch
+          res = await runDirectOrNative();
         }
       } else {
-        res = isMasked
-          ? await customFetch(targetUrl, fetchOpts)
-          : await fetch(targetUrl, fetchOpts);
+        res = await runDirectOrNative();
       }
 
       clearTimeout(timer);
-      const reqDuration = Math.round(performance.now() - reqStart);
+      const reqDuration = typeof res.vyomDurationMs === 'number'
+        ? Math.round(res.vyomDurationMs)
+        : Math.round(performance.now() - reqStart);
       status = res.status;
 
       if (res && res.headers) {

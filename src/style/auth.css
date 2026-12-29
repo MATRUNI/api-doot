@@ -46,6 +46,8 @@
   right: 8px;
   padding: 4px 8px;
   font-size: 0.6rem;
+  background: var(--card-bg);
+  color: var(--text-muted);
 }
 
 .inline-verify-trigger {

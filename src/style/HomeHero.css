@@ -1,30 +1,3 @@
-/* Background Lines */
-.prism-backdrop {
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-}
-
-.line-y {
-  position: absolute;
-  left: 30%;
-  top: 0;
-  bottom: 0;
-  width: 1px;
-  background: var(--border-color);
-  opacity: 0.5;
-}
-
-.line-x {
-  position: absolute;
-  top: 40%;
-  left: 0;
-  right: 0;
-  height: 1px;
-  background: var(--border-color);
-  opacity: 0.5;
-}
-
 .prism-content {
   z-index: 10;
   padding: 30px;

@@ -13,11 +13,6 @@ function HomeHero() {
 
   return (
     <motion.div className="home-hero-prism t-bg u-relative u-overflow-hidden u-flex u-flex-col u-sans" initial="hidden" animate="visible" {...prismMotion}>
-      <div className="prism-backdrop">
-        <div className="line-y"></div>
-        <div className="line-x"></div>
-      </div>
-
       <div className="prism-content u-relative u-flex u-flex-col u-gap-4 u-h-full">
         <div className="u-flex u-items-center u-justify-between">
           <motion.div className="p-pill p-pill-sm c-ok" {...fadeFromLeft}>

@@ -234,10 +234,6 @@ function Console() {
   return (
     <>  
       <motion.div className="fetch-container console-container" initial="hidden" animate="visible" {...prismMotion}>
-        <div className="prism-backdrop">
-          <div className="line-y"></div>
-          <div className="line-x"></div>
-        </div>
         <header className="fetch-header u-center u-mb-4">
           <div className="u-flex u-items-center u-gap-3 u-flex-wrap u-mb-2">
             <motion.div className="p-pill p-pill-sm c-ok" {...fadeFromLeft}>

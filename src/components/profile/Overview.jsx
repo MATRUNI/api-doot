@@ -171,10 +171,6 @@ export default function Overview({ username, email, isVerified, createdAt }) {
     >
       {/* --- HERO BANNER --- */}
       <section className="dashboard-hero overview-hero api-card">
-        <div className="prism-backdrop overview-hero-backdrop">
-          <div className="line-x"></div>
-          <div className="line-y"></div>
-        </div>
         <div className="overview-hero-content">
           <motion.h1 className="overview-hero-title" {...fadeFromLeft}>
             WELCOME<span className="t-brand">.</span> {username || 'OPERATOR'}

@@ -94,7 +94,7 @@ const router=new createBrowserRouter([
 
 function AppContent() {
   const {setAPIList} =useContext(LibraryContext)
-  const {setUser} = useContext(UserContext)
+  const {user, setUser} = useContext(UserContext)
   const {setSentShares} = useContext(ShareContext)
   const [isBooting, setIsBooting]=useState(true);
 
@@ -132,8 +132,9 @@ function AppContent() {
             try 
             {
               const user = await me();
-              setUser({username:user.username});
-              setSentShares(user.sharedDataId)
+              const userData = user?.data || user;
+              setUser({username:userData.username});
+              setSentShares(userData.sharedDataId)
             } 
             catch (error) 
             {
@@ -154,6 +155,24 @@ function AppContent() {
     }
     initAPIs()
   },[setAPIList,setUser])
+
+  useEffect(() => {
+    const handleSessionExpired = (e) => {
+      const shouldRedirect = Boolean(user || e?.detail?.redirect);
+      if (!shouldRedirect) return;
+
+      setUser(null);
+      setSentShares("");
+
+      const path = window.location.pathname;
+      if (path !== '/auth' && path !== '/onboarding') {
+        router.navigate('/auth', { replace: true });
+      }
+    };
+
+    window.addEventListener('auth:expired', handleSessionExpired);
+    return () => window.removeEventListener('auth:expired', handleSessionExpired);
+  }, [user, setUser, setSentShares]);
 
   useEffect(() => {
     const vyom = typeof window !== 'undefined' ? window.vyom : null;

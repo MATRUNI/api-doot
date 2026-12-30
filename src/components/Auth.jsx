@@ -63,12 +63,13 @@ function Auth() {
         const data = await googleExchange(oauthToken);
         if (cancelled) return;
         setSearchParams({}, { replace: true });
-        if (data.needsOnboarding) {
+        const payload = data?.data || data;
+        if (payload?.needsOnboarding) {
           navigate('/onboarding', { replace: true });
           return;
         }
-        if (data.user) {
-          setUser(data.user);
+        if (payload?.user) {
+          setUser(payload.user);
           navigate('/', { replace: true });
           return;
         }
@@ -137,7 +138,7 @@ function Auth() {
           setErrors({ email: "INVALID_EMAIL" });
           break;
         case 409:
-          setErrors({ [paylaod.field]: paylaod.error });
+          setErrors({ [paylaod.data?.field]: paylaod.message });
           break;
         case 429:
           setErrors({ system: "TOO_MANY_REQUESTS" });
@@ -146,7 +147,7 @@ function Auth() {
           setErrors({ system: "SERVER_ERROR" });
           break;
         default:
-          setErrors({ system: paylaod.error || "UNKNOWN_ERROR" });
+          setErrors({ system: paylaod.message || paylaod.error || "UNKNOWN_ERROR" });
       }
     } catch {
       setErrors({ system: "NETWORK_ERROR" });
@@ -214,16 +215,18 @@ function Auth() {
         } else {
           response = await AuthCall(formData);
         }
-        if (response && response.user) {
-          setUser(response.user); 
+        const userPayload = response?.data?.user || response?.user;
+        if (response?.success && userPayload) {
+          setUser(userPayload); 
           navigate('/');
         } else {
           const userData = await me();
-          setUser({username: userData.username});
+          const mePayload = userData?.data || userData;
+          setUser({username: mePayload.username});
           navigate('/');
         }
       } catch (err) {
-        setErrors({ system: response?.error || "AUTHENTICATION_FAILED" });
+        setErrors({ system: response?.message || response?.error || "AUTHENTICATION_FAILED" });
       } finally {
         setIsLoading(false);
       }

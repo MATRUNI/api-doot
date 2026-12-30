@@ -131,7 +131,8 @@ function ConfigSharing({ isOpen, onClose }) {
       setIsLoading(true)
       try {
         const response = await customFetch(`${import.meta.env.VITE_BACKEND_URL}/api/share/users/search/${searchQuery}`);
-        configData = await response.json();
+        const payload = await response.json();
+        configData = payload.data ?? payload;
         
         setSearchResults(configData)
       } catch (error) {

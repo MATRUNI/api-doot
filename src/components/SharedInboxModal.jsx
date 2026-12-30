@@ -38,7 +38,8 @@ function SharedInboxModal({ isOpen, onClose }) {
         await Promise.all(
           normalizedSentIds.map(async (id, index) => {
             const res = await customFetch(`${import.meta.env.VITE_BACKEND_URL}/api/share/recipients/${id}`);
-            const usernames = await res.json(); 
+            const payload = await res.json();
+            const usernames = payload.data ?? payload;
             detailsMap[index] = Array.isArray(usernames) ? usernames : [];
           })
         );
@@ -82,7 +83,8 @@ function SharedInboxModal({ isOpen, onClose }) {
   const handleApplyConfig = async (item) => {
     setIsLoadingConfig(true);
     const res = await customFetch(`${import.meta.env.VITE_BACKEND_URL}/api/share/consume/${item.sharedDataId}`);
-    const data = (await res.json()).decrypted;
+    const payload = await res.json();
+    const data = (payload.data ?? payload).decrypted;
     setURL(data.url);
     setMethod(data.method);
 

@@ -23,7 +23,7 @@ export default function UserDashboard() {
                 if (!data || !data.success) {
                     return navigate('/auth');
                 }
-                setProfile(data.profile);
+                setProfile(data.data?.profile || data.profile);
             } catch (err) {
                 console.error("Dashboard link exception:", err);
                 navigate('/auth');

@@ -40,7 +40,7 @@ export async function googleExchange(token) {
     );
     const data = await res.json().catch(() => ({}));
     if (!res.ok) {
-        throw new Error(data.error || "GOOGLE_EXCHANGE_FAILED");
+        throw new Error(data.message || data.error || "GOOGLE_EXCHANGE_FAILED");
     }
     return data;
 }

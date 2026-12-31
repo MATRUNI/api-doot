@@ -1,4 +1,4 @@
-import { createContext, useState, useContext, useCallback } from 'react';
+import { createContext, useState, useEffect, useContext, useCallback } from 'react';
 import { MobileContext } from './MobileContext';
 
 export const ProxyContext = createContext();
@@ -50,6 +50,21 @@ export function ProxyProvider({ children }) {
             clearTimeout(timeoutId);
         }
     }, [proxyPort, isMobile]);
+
+    useEffect(() => {
+        if (isMobile) {
+            setIsProxyRunning(false);
+            return;
+        }
+
+        // Initial check
+        checkProxyHealth();
+
+        // Poll every 5 seconds
+        const intervalId = setInterval(() => checkProxyHealth(), 5000);
+
+        return () => clearInterval(intervalId);
+    }, [checkProxyHealth, isMobile]);
 
     return (
         <ProxyContext.Provider value={{ 

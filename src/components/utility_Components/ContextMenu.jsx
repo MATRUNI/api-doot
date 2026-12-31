@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { ChevronRight, ChevronLeft, Check } from 'lucide-react';
 import './ContextMenu.css';
@@ -7,6 +7,48 @@ export const ContextMenu = ({ isOpen, position, onClose, items = [], onShowPill,
   const [activeSubmenu, setActiveSubmenu] = useState(null);
   const [activeIndex, setActiveIndex] = useState(-1);
   const [activeSubmenuIndex, setActiveSubmenuIndex] = useState(-1);
+  const [submenuStyle, setSubmenuStyle] = useState({});
+  const containerRef = useRef(null);
+  const submenuRef = useRef(null);
+  const itemRefs = useRef({});
+  const closeTimerRef = useRef(null);
+  const anchorMouseRef = useRef(null);
+
+  const isMobile = typeof window !== 'undefined' && window.innerWidth <= 600;
+
+  const clearCloseTimer = () => {
+    if (closeTimerRef.current) {
+      clearTimeout(closeTimerRef.current);
+      closeTimerRef.current = null;
+    }
+  };
+
+  const scheduleCloseSubmenu = (delay = 180, nextSubmenu = null) => {
+    clearCloseTimer();
+    closeTimerRef.current = setTimeout(() => {
+      setActiveSubmenu(nextSubmenu);
+      setActiveSubmenuIndex(-1);
+    }, delay);
+  };
+
+  const isMovingTowardSubmenu = (clientX, clientY) => {
+    const anchorPt = anchorMouseRef.current;
+    const subEl = submenuRef.current;
+    if (!anchorPt || !subEl) return false;
+    const rect = subEl.getBoundingClientRect();
+    const nearX = anchorPt.x > rect.right ? rect.right : rect.left;
+    const v1 = anchorPt;
+    const v2 = { x: nearX, y: rect.top - 8 };
+    const v3 = { x: nearX, y: rect.bottom + 8 };
+    const pt = { x: clientX, y: clientY };
+    const sign = (p1, p2, p3) => (p1.x - p3.x) * (p2.y - p3.y) - (p2.x - p3.x) * (p1.y - p3.y);
+    const d1 = sign(pt, v1, v2);
+    const d2 = sign(pt, v2, v3);
+    const d3 = sign(pt, v3, v1);
+    const hasNeg = d1 < 0 || d2 < 0 || d3 < 0;
+    const hasPos = d1 > 0 || d2 > 0 || d3 > 0;
+    return !(hasNeg && hasPos);
+  };
 
   const isNavigable = (item) => item && item.type !== 'separator' && item.type !== 'header' && !item.disabled;
 
@@ -20,7 +62,7 @@ export const ContextMenu = ({ isOpen, position, onClose, items = [], onShowPill,
     return -1;
   };
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     if (!isOpen) {
       setActiveSubmenu(null);
       setActiveIndex(-1);
@@ -140,6 +182,7 @@ export const ContextMenu = ({ isOpen, position, onClose, items = [], onShowPill,
 
     return () => {
       clearTimeout(timer);
+      clearCloseTimer();
       window.removeEventListener('click', handleOutsideClick, true);
       window.removeEventListener('contextmenu', handleOutsideClick, true);
       window.removeEventListener('keydown', handleKeyDown, true);
@@ -149,7 +192,25 @@ export const ContextMenu = ({ isOpen, position, onClose, items = [], onShowPill,
     };
   }, [isOpen, onClose, activeIndex, activeSubmenu, activeSubmenuIndex, items, onShowPill, anchor]);
 
-  if (!isOpen) return null;
+  useLayoutEffect(() => {
+    if (activeSubmenu === null || isMobile) return;
+    const containerEl = containerRef.current;
+    const itemEl = itemRefs.current[activeSubmenu];
+    if (!containerEl || !itemEl) return;
+
+    const containerRect = containerEl.getBoundingClientRect();
+    const itemRect = itemEl.getBoundingClientRect();
+    const isBottomRightAnchor = anchor === 'bottom-right';
+    const subItems = items[activeSubmenu]?.submenu || [];
+    const subHeight = subItems.length * 36 + 16;
+    const openUpSub = isBottomRightAnchor ? true : (itemRect.top + subHeight > window.innerHeight - 10);
+
+    setSubmenuStyle(
+      openUpSub
+        ? { bottom: `${Math.max(-4, containerRect.bottom - itemRect.bottom - 4)}px`, top: 'auto' }
+        : { top: `${Math.max(-4, itemRect.top - containerRect.top - 4)}px`, bottom: 'auto' }
+    );
+  }, [activeSubmenu, anchor, items, isMobile]);
 
   const isBottomRight = anchor === 'bottom-right';
   const menuWidth = 210;
@@ -177,19 +238,101 @@ export const ContextMenu = ({ isOpen, position, onClose, items = [], onShowPill,
     ? 'bottom right'
     : `${openUp ? 'bottom' : 'top'} ${openLeft ? 'right' : 'left'}`;
 
+  // Helper to render submenu surface
+  const renderSubmenu = (subItems, subOpenUp, subTransformOrigin, extraStyle = {}, isDesktopPortal = false, subKey = 'sub') => (
+    <motion.div
+      key={subKey}
+      ref={isDesktopPortal ? submenuRef : undefined}
+      className={`context-menu-surface submenu-surface ${submenuOpenLeft ? 'open-left' : 'open-right'} ${subOpenUp ? 'open-up' : 'open-down'}`}
+      style={{ transformOrigin: subTransformOrigin, ...extraStyle }}
+      onMouseEnter={isDesktopPortal ? clearCloseTimer : undefined}
+      onMouseLeave={isDesktopPortal ? () => scheduleCloseSubmenu(120, null) : undefined}
+      initial={{
+        opacity: 0,
+        scale: 0.95,
+        x: submenuOpenLeft ? 6 : -6,
+        y: subOpenUp ? 4 : -4,
+      }}
+      animate={{ opacity: 1, scale: 1, x: 0, y: 0 }}
+      exit={{
+        opacity: 0,
+        scale: 0.95,
+        x: submenuOpenLeft ? 6 : -6,
+        y: subOpenUp ? 4 : -4,
+      }}
+      transition={{ duration: 0.1, ease: 'easeOut' }}
+    >
+      {subItems.map((subItem, subIndex) => {
+        if (subItem.type === 'separator') {
+          return <div key={`sub-sep-${subIndex}`} className="context-menu-separator" />;
+        }
+
+        if (subItem.type === 'header') {
+          return (
+            <div key={`sub-hdr-${subIndex}`} className="context-menu-header">
+              {subItem.label}
+            </div>
+          );
+        }
+
+        const isSubCheckedType = subItem.type === 'checkbox' || typeof subItem.checked === 'boolean';
+        const SubIcon = subItem.icon;
+        const isSubItemFocused = activeSubmenuIndex === subIndex;
+
+        return (
+          <button
+            key={subItem.label || subIndex}
+            className={`context-menu-item ${subItem.danger ? 'danger' : ''} ${subItem.disabled ? 'disabled' : ''} ${isSubItemFocused ? 'active' : ''}`}
+            disabled={subItem.disabled}
+            onMouseEnter={() => setActiveSubmenuIndex(subIndex)}
+            onClick={(e) => {
+              e.stopPropagation();
+              if (subItem.copiedMessage && onShowPill) {
+                onShowPill(subItem.copiedMessage);
+              }
+              if (subItem.onClick) subItem.onClick();
+              onClose();
+            }}
+          >
+            {isSubCheckedType ? (
+              subItem.checked ? (
+                <Check size={14} className="context-menu-check-icon" />
+              ) : (
+                <span className="context-menu-check-spacer" />
+              )
+            ) : (
+              SubIcon && <SubIcon className="context-menu-icon" size={14} />
+            )}
+            <span className="context-menu-label">{subItem.label}</span>
+            {subItem.shortcut && <span className="context-menu-shortcut">{subItem.shortcut}</span>}
+          </button>
+        );
+      })}
+    </motion.div>
+  );
+
+  const activeSubmenuItem = activeSubmenu !== null ? items[activeSubmenu] : null;
+  const activeSubmenuOpenUp = isBottomRight ? true : Boolean(submenuStyle.bottom && submenuStyle.bottom !== 'auto');
+  const activeSubmenuTransformOrigin = `${activeSubmenuOpenUp ? 'bottom' : 'top'} ${submenuOpenLeft ? 'right' : 'left'}`;
+
   return (
     <AnimatePresence>
-      <div
-        className={`context-menu-container ${isBottomRight ? 'bottom-right-anchor' : ''}`}
-        style={
-          isBottomRight
-            ? undefined
-            : {
-                top: `${constrainedY}px`,
-                left: `${constrainedX}px`,
-              }
-        }
-      >
+      {isOpen && (
+        <motion.div
+          key="context-menu-root"
+          ref={containerRef}
+          className={`context-menu-container ${isBottomRight ? 'bottom-right-anchor' : ''}`}
+          style={
+            isBottomRight
+              ? undefined
+              : {
+                  top: `${constrainedY}px`,
+                  left: `${constrainedX}px`,
+                }
+          }
+          exit={{ opacity: 0 }}
+          transition={{ duration: 0.1 }}
+        >
         <motion.div
           className="context-menu-surface"
           style={{
@@ -243,10 +386,29 @@ export const ContextMenu = ({ isOpen, position, onClose, items = [], onShowPill,
             return (
               <div
                 key={item.label || index}
+                ref={(el) => {
+                  itemRefs.current[index] = el;
+                }}
                 className="context-menu-item-wrapper"
-                onMouseEnter={() => {
+                onMouseMove={(e) => {
+                  if (hasSubmenu && activeSubmenu === index) {
+                    anchorMouseRef.current = { x: e.clientX, y: e.clientY };
+                  }
+                }}
+                onMouseEnter={(e) => {
+                  if (
+                    activeSubmenu !== null &&
+                    activeSubmenu !== index &&
+                    !isMobile &&
+                    isMovingTowardSubmenu(e.clientX, e.clientY)
+                  ) {
+                    scheduleCloseSubmenu(200, hasSubmenu ? index : null);
+                    return;
+                  }
+                  clearCloseTimer();
                   setActiveIndex(index);
                   if (hasSubmenu) {
+                    anchorMouseRef.current = { x: e.clientX, y: e.clientY };
                     setActiveSubmenu(index);
                     setActiveSubmenuIndex(-1);
                   } else {
@@ -254,7 +416,9 @@ export const ContextMenu = ({ isOpen, position, onClose, items = [], onShowPill,
                     setActiveSubmenuIndex(-1);
                   }
                 }}
-                onMouseLeave={() => hasSubmenu && setActiveSubmenu(null)}
+                onMouseLeave={() => {
+                  if (hasSubmenu && !isMobile) scheduleCloseSubmenu(120, null);
+                }}
               >
                 <button
                   className={`context-menu-item ${item.danger ? 'danger' : ''} ${item.disabled ? 'disabled' : ''} ${isItemFocused ? 'active' : ''}`}
@@ -292,79 +456,28 @@ export const ContextMenu = ({ isOpen, position, onClose, items = [], onShowPill,
                   )}
                 </button>
 
-                {/* Submenu rendering */}
-                {hasSubmenu && isSubmenuOpen && (
-                  <motion.div
-                    className={`context-menu-surface submenu-surface ${submenuOpenLeft ? 'open-left' : 'open-right'} ${submenuOpenUp ? 'open-up' : 'open-down'}`}
-                    style={{ transformOrigin: submenuTransformOrigin }}
-                    initial={{
-                      opacity: 0,
-                      scale: 0.95,
-                      x: submenuOpenLeft ? 6 : -6,
-                      y: submenuOpenUp ? 4 : -4,
-                    }}
-                    animate={{ opacity: 1, scale: 1, x: 0, y: 0 }}
-                    exit={{
-                      opacity: 0,
-                      scale: 0.95,
-                      x: submenuOpenLeft ? 6 : -6,
-                      y: submenuOpenUp ? 4 : -4,
-                    }}
-                    transition={{ duration: 0.1, ease: 'easeOut' }}
-                  >
-                    {item.submenu.map((subItem, subIndex) => {
-                      if (subItem.type === 'separator') {
-                        return <div key={`sub-sep-${subIndex}`} className="context-menu-separator" />;
-                      }
-
-                      if (subItem.type === 'header') {
-                        return (
-                          <div key={`sub-hdr-${subIndex}`} className="context-menu-header">
-                            {subItem.label}
-                          </div>
-                        );
-                      }
-
-                      const isSubCheckedType = subItem.type === 'checkbox' || typeof subItem.checked === 'boolean';
-                      const SubIcon = subItem.icon;
-                      const isSubItemFocused = activeSubmenuIndex === subIndex;
-
-                      return (
-                        <button
-                          key={subItem.label || subIndex}
-                          className={`context-menu-item ${subItem.danger ? 'danger' : ''} ${subItem.disabled ? 'disabled' : ''} ${isSubItemFocused ? 'active' : ''}`}
-                          disabled={subItem.disabled}
-                          onMouseEnter={() => setActiveSubmenuIndex(subIndex)}
-                          onClick={(e) => {
-                            e.stopPropagation();
-                            if (subItem.copiedMessage && onShowPill) {
-                              onShowPill(subItem.copiedMessage);
-                            }
-                            if (subItem.onClick) subItem.onClick();
-                            onClose();
-                          }}
-                        >
-                          {isSubCheckedType ? (
-                            subItem.checked ? (
-                              <Check size={14} className="context-menu-check-icon" />
-                            ) : (
-                              <span className="context-menu-check-spacer" />
-                            )
-                          ) : (
-                            SubIcon && <SubIcon className="context-menu-icon" size={14} />
-                          )}
-                          <span className="context-menu-label">{subItem.label}</span>
-                          {subItem.shortcut && <span className="context-menu-shortcut">{subItem.shortcut}</span>}
-                        </button>
-                      );
-                    })}
-                  </motion.div>
-                )}
+                {/* Inline Submenu rendering for mobile */}
+                <AnimatePresence>
+                  {isMobile && hasSubmenu && isSubmenuOpen && renderSubmenu(item.submenu, submenuOpenUp, submenuTransformOrigin, {}, false, `mobile-sub-${index}`)}
+                </AnimatePresence>
               </div>
             );
           })}
         </motion.div>
-      </div>
+
+        {/* Desktop Submenu rendered outside scrolling surface so overflow-y: auto never clips it */}
+        <AnimatePresence>
+          {!isMobile && activeSubmenuItem?.submenu?.length > 0 && renderSubmenu(
+            activeSubmenuItem.submenu,
+            activeSubmenuOpenUp,
+            activeSubmenuTransformOrigin,
+            submenuStyle,
+            true,
+            `desktop-sub-${activeSubmenu}`
+          )}
+        </AnimatePresence>
+      </motion.div>
+      )}
     </AnimatePresence>
   );
 };

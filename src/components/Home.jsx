@@ -4,6 +4,7 @@ import { Outlet, useNavigate, useLocation } from 'react-router-dom'
 import StartBootLoader from './StartBootLoader'
 import SystemFooter from './Footer'
 import { ContextMenuContext, ContextMenuProvider } from '../context/ContextMenuProvider'
+import { UserContext } from '../context/UserContext'
 import { useConfirm } from '../context/ConfirmContext'
 import {
   RefreshCw,
@@ -22,10 +23,13 @@ import {
   Link2,
   Menu,
   MessageSquare,
+  Code2,
+  Shield,
 } from 'lucide-react'
 
 function HomeContent() {
   const { openContextMenu, closeContextMenu, isOpen, anchor, copyToClipboard } = useContext(ContextMenuContext)
+  const { user } = useContext(UserContext)
   const { confirm } = useConfirm()
   const navigate = useNavigate()
   const location = useLocation()
@@ -149,6 +153,26 @@ function HomeContent() {
             icon: Database,
             onClick: () => navigate('/fetch'),
           },
+          ...(user && (user.role === 'dev' || user.role === 'admin')
+            ? [
+                { type: 'separator' },
+                { type: 'header', label: 'Management' },
+                {
+                  label: 'Developer Studio',
+                  icon: Code2,
+                  onClick: () => navigate('/studio'),
+                },
+                ...(user.role === 'admin'
+                  ? [
+                      {
+                        label: 'Admin Panel',
+                        icon: Shield,
+                        onClick: () => navigate('/admin'),
+                      },
+                    ]
+                  : []),
+              ]
+            : []),
         ],
       },
       {

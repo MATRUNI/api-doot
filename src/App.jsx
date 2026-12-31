@@ -24,6 +24,9 @@ import { Outlet } from 'react-router-dom';
 import { ShareContext } from './context/ShareContext'
 import Onboarding from './components/Onboarding'
 import CssPlayground from './components/CssPlayground'
+import RoleRoute from './components/RoleRoute'
+import DevStudio from './components/DevStudio'
+import AdminPanel from './components/AdminPanel'
 const router=new createBrowserRouter([
   {
     element:<AppLayout />,
@@ -74,6 +77,22 @@ const router=new createBrowserRouter([
         {
           path:'/profile',
           element:<UserProfileManifest/>
+        },
+        {
+          path:'/studio',
+          element: (
+            <RoleRoute allowedRoles={['dev', 'admin']}>
+              <DevStudio />
+            </RoleRoute>
+          )
+        },
+        {
+          path:'/admin',
+          element: (
+            <RoleRoute allowedRoles={['admin']}>
+              <AdminPanel />
+            </RoleRoute>
+          )
         },
         {
           path:'/css-playground',
@@ -133,7 +152,7 @@ function AppContent() {
             {
               const user = await me();
               const userData = user?.data || user;
-              setUser({username:userData.username});
+              setUser({ username: userData.username, role: userData.role || 'user' });
               setSentShares(userData.sharedDataId)
             } 
             catch (error) 

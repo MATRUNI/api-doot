@@ -32,7 +32,7 @@ function Onboarding() {
       const data = await response.json();
 
       if (response.ok) {
-        setUser({username});
+        setUser({ username, role: data?.role || data?.user?.role || 'user' });
         navigate('/');
       } else {
         setError(data.error || data.message || "REGISTRATION_FAILED");

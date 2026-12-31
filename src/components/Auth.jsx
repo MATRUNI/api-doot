@@ -217,12 +217,12 @@ function Auth() {
         }
         const userPayload = response?.data?.user || response?.user;
         if (response?.success && userPayload) {
-          setUser(userPayload); 
+          setUser({ ...userPayload, role: userPayload.role || 'user' }); 
           navigate('/');
         } else {
           const userData = await me();
           const mePayload = userData?.data || userData;
-          setUser({username: mePayload.username});
+          setUser({ username: mePayload.username, role: mePayload.role || 'user' });
           navigate('/');
         }
       } catch (err) {

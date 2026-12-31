@@ -41,10 +41,10 @@ export default function ApiDocumentationModal() {
       try {
         const data = await callConfigAPI(id);
         if (cancelled) return;
-        setConfigData(data);
+        setConfigData(data.data);
         setConfigAPI((prev) => {
           const updated = new Map(prev);
-          updated.set(id, data);
+          updated.set(id, data.data);
           return updated;
         });
       } catch (err) {

@@ -1,23 +1,25 @@
-import { useContext, useState, useEffect } from 'react';
+import { useContext, useState, useEffect, useMemo } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import '../style/NavBar.css';
 import { useLocation, useNavigate } from 'react-router-dom';
 import ThemeToggle from './ThemeToogle';
 import { UserContext } from '../context/UserContext';
-import { Search, X, Database, Book, Terminal, History, User, MessageSquareCodeIcon, Minus, Square, Copy, Pin } from 'lucide-react';
+import { LibraryContext } from '../context/LibraryContext';
+import { Search, Database, Book, Terminal, History, User, MessageSquareCodeIcon, Minus, Square, Copy, Pin } from 'lucide-react';
 import SteedIcon from './SteedIcon';
 import { SocketContext } from '../context/SocketContext';
 import { docsRegistry } from '../docs/index.js';
 import { appear } from '../animations/Motion';
 import { useTerminal } from '../context/TerminalContext';
+import SearchModal from './search/SearchModal';
 
 function NavBar() {
     const location = useLocation();
     const navigate = useNavigate();
     const [isSearchOpen, setIsSearchOpen] = useState(false);
-    const [searchQuery, setSearchQuery] = useState('');
     const activeBtn = (path) => location.pathname === path;
     const { user } = useContext(UserContext);
+    const { APIList = [] } = useContext(LibraryContext) || {};
     const { isTerminalOpen, toggleTerminal } = useTerminal();
 
     const isChatActive = location.pathname === '/chat';
@@ -114,15 +116,41 @@ function NavBar() {
         }
     };
 
-    const searchResults = searchQuery.trim() === '' ? [] : docsRegistry.filter(doc => 
-        doc.title.toLowerCase().includes(searchQuery.toLowerCase()) || 
-        doc.content.toLowerCase().includes(searchQuery.toLowerCase())
-    );
+    const searchItemsList = useMemo(() => {
+        const docItems = docsRegistry.map((doc) => ({
+            id: `doc:${doc.id}`,
+            kind: 'doc',
+            title: doc.title,
+            subtitle: doc.description,
+            searchText: doc.content,
+            docId: doc.id
+        }));
 
-    const handleResultClick = (id) => {
-        navigate(`/docs?doc=${id}`);
+        const apiItems = (Array.isArray(APIList) ? APIList : []).map((api) => ({
+            id: `api:${api._id || api.id || api.name}`,
+            kind: 'api',
+            title: api.name,
+            subtitle: api.description,
+            category: api.category,
+            method: (api.method || 'GET').toUpperCase(),
+            endpoint: api.endpoint,
+            api
+        }));
+
+        return [...apiItems, ...docItems];
+    }, [APIList]);
+
+    const handleResultClick = (item) => {
+        if (item.kind === 'api') {
+            if (item.api?.hasConfig && item.api?._id) {
+                navigate(`/fetch/api/${item.api._id}`);
+            } else {
+                navigate('/fetch');
+            }
+        } else {
+            navigate(`/docs?doc=${item.docId}`);
+        }
         setIsSearchOpen(false);
-        setSearchQuery('');
     };
 
     return (
@@ -216,57 +244,37 @@ function NavBar() {
             {vyomWin && <div className="vyom-drag-strip" aria-hidden="true" />}
         </motion.nav>
         
-        <AnimatePresence>
-        {isSearchOpen && (
-            <div className="p-modal-backdrop" onClick={() => setIsSearchOpen(false)}>
-                <motion.div 
-                    className="p-modal-surface u-flex u-flex-col" 
-                    style={{ maxWidth: 500, maxHeight: '85vh' }}
-                    onClick={(e) => e.stopPropagation()}
-                    initial={{ opacity: 0, scale: 0.95, y: 10 }}
-                    animate={{ opacity: 1, scale: 1, y: 0 }}
-                    exit={{ opacity: 0, scale: 0.95, y: 10 }}
-                    transition={{ duration: 0.2, ease: "easeOut" }}
-                >
-                    <div className="p-toolbar">
-                        <div className="u-flex u-items-center u-gap-2 u-flex-1 u-min-w-0">
-                            <Search size={18} className="t-brand u-shrink-0" />
-                            <input 
-                                type="text" 
-                                placeholder="Search documentation..." 
-                                autoFocus
-                                className="search-modal-input"
-                                value={searchQuery}
-                                onChange={(e) => setSearchQuery(e.target.value)}
-                            />
-                        </div>
-                        <button type="button" className="p-btn p-btn-sm p-btn-danger" onClick={() => setIsSearchOpen(false)} title="Close Panel (ESC)">
-                            <X size={15} />
-                            <span>ESC</span>
-                        </button>
+        <SearchModal
+            isOpen={isSearchOpen}
+            onClose={() => setIsSearchOpen(false)}
+            items={searchItemsList}
+            fields={[
+                { name: 'title', weight: 3 },
+                { name: 'category', weight: 2 },
+                { name: 'endpoint', weight: 2 },
+                { name: 'subtitle', weight: 1.5 },
+                { name: 'searchText', weight: 1 }
+            ]}
+            placeholder="Search APIs, endpoints, or docs..."
+            onSelect={handleResultClick}
+            renderItem={(item) => (
+                <>
+                    <div className="u-flex u-items-center u-gap-2 u-flex-wrap">
+                        {item.kind === 'api' ? (
+                            <span className={`p-badge m-${item.method.toLowerCase()}`}>{item.method}</span>
+                        ) : (
+                            <span className="p-badge c-brand u-mono">DOCS</span>
+                        )}
+                        <span className="u-text-sm u-semibold t-text">{item.title}</span>
+                        {item.category && <span className="p-badge u-mono" style={{ marginLeft: 'auto' }}>{item.category}</span>}
                     </div>
-                    
-                    {searchQuery && (
-                        <div className="u-flex u-flex-col u-gap-2 u-scroll-y u-p-4" style={{ maxHeight: 320 }}>
-                            {searchResults.length > 0 ? (
-                                searchResults.map(doc => (
-                                    <div key={doc.id} className="p-card p-card-hover u-p-3 u-flex u-flex-col u-gap-1 u-pointer" onClick={() => handleResultClick(doc.id)}>
-                                        <span className="u-text-sm u-semibold t-text">{doc.title}</span>
-                                        <span className="u-text-xs u-muted">{doc.description}</span>
-                                    </div>
-                                ))
-                            ) : (
-                                <div className="p-empty u-flex u-flex-col u-items-center u-gap-2">
-                                    <Terminal size={24} style={{ opacity: 0.5 }} />
-                                    <p style={{ margin: 0 }}>No results found for "{searchQuery}"</p>
-                                </div>
-                            )}
-                        </div>
+                    {item.endpoint && (
+                        <span className="u-text-xs u-mono t-brand" style={{ wordBreak: 'break-all' }}>{item.endpoint}</span>
                     )}
-                </motion.div>
-            </div>
-        )}
-        </AnimatePresence>
+                    {item.subtitle && <span className="u-text-xs u-muted">{item.subtitle}</span>}
+                </>
+            )}
+        />
         </>
     );
 }

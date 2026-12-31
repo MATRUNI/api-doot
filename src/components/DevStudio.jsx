@@ -9,6 +9,7 @@ import {
   importDootfileDev
 } from '../services/devAdminApi';
 import ApiConfigEditor from './ApiConfigEditor';
+import { useDebouncedValue } from './search/searchService';
 
 const STATUS_FILTERS = ['all', 'published', 'pending', 'draft', 'rejected'];
 
@@ -33,6 +34,7 @@ export default function DevStudio() {
 
   const [statusFilter, setStatusFilter] = useState('all');
   const [searchQuery, setSearchQuery] = useState('');
+  const debouncedSearch = useDebouncedValue(searchQuery, 300);
 
   const [mode, setMode] = useState('list'); // 'list' | 'create' | 'edit'
   const [editingData, setEditingData] = useState(null);
@@ -47,7 +49,7 @@ export default function DevStudio() {
     try {
       const data = await fetchDevApis({
         status: statusFilter === 'all' ? undefined : statusFilter,
-        search: searchQuery.trim() || undefined
+        search: debouncedSearch.trim() || undefined
       });
       const list = Array.isArray(data) ? data : (data.apis || data.items || []);
       setApis(list);
@@ -56,7 +58,7 @@ export default function DevStudio() {
     } finally {
       setLoading(false);
     }
-  }, [statusFilter, searchQuery]);
+  }, [statusFilter, debouncedSearch]);
 
   useEffect(() => {
     if (mode === 'list') {

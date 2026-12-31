@@ -1,4 +1,5 @@
 import { Plus, X } from 'lucide-react';
+import { searchItems } from '../search/searchService';
 
 export default function EndpointSidebar({
   endpoints,
@@ -10,7 +11,14 @@ export default function EndpointSidebar({
   onClose,
   isDrawer = false
 }) {
-  const q = epFilter.trim().toLowerCase();
+  const indexed = endpoints.map((ep, idx) => ({ ep, idx }));
+  const visible = epFilter.trim()
+    ? searchItems(indexed, epFilter, [
+        { name: 'path', weight: 3, get: (x) => x.ep.path },
+        { name: 'method', weight: 2, get: (x) => x.ep.method },
+        { name: 'description', weight: 1, get: (x) => x.ep.description }
+      ])
+    : indexed;
 
   return (
     <>
@@ -41,11 +49,7 @@ export default function EndpointSidebar({
         className="u-flex u-flex-col u-gap-1"
         style={isDrawer ? { flex: 1, overflowY: 'auto', paddingRight: 2 } : { maxHeight: 'clamp(440px, 65vh, 760px)', overflowY: 'auto', paddingRight: 2 }}
       >
-        {endpoints.map((ep, idx) => {
-          if (q && !String(ep.path || '').toLowerCase().includes(q) && !String(ep.method || '').toLowerCase().includes(q)) {
-            return null;
-          }
-          return (
+        {visible.map(({ ep, idx }) => (
             <button
               key={idx}
               type="button"
@@ -72,8 +76,7 @@ export default function EndpointSidebar({
                 {ep.path || '/'}
               </span>
             </button>
-          );
-        })}
+          ))}
       </div>
     </>
   );

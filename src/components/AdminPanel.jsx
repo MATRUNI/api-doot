@@ -28,6 +28,7 @@ import {
 } from '../services/devAdminApi';
 import ApiConfigEditor from './ApiConfigEditor';
 import { CustomDropdown } from './utility_Components/CustomDropdown';
+import { useDebouncedValue } from './search/searchService';
 
 const API_STATUS_FILTERS = ['all', 'published', 'pending', 'draft', 'rejected'];
 const ROLE_FILTERS = ['all', 'user', 'dev', 'admin'];
@@ -89,6 +90,9 @@ export default function AdminPanel() {
   const [userSearch, setUserSearch] = useState('');
   const [updatingUserId, setUpdatingUserId] = useState(null);
 
+  const debouncedApiSearch = useDebouncedValue(apiSearch, 300);
+  const debouncedUserSearch = useDebouncedValue(userSearch, 300);
+
   const loadStats = useCallback(async () => {
     setLoadingStats(true);
     setError('');
@@ -108,7 +112,7 @@ export default function AdminPanel() {
     try {
       const data = await fetchAdminApis({
         status: apiStatusFilter === 'all' ? undefined : apiStatusFilter,
-        search: apiSearch.trim() || undefined
+        search: debouncedApiSearch.trim() || undefined
       });
       const list = Array.isArray(data) ? data : (data.apis || data.items || []);
       setApis(list);
@@ -117,7 +121,7 @@ export default function AdminPanel() {
     } finally {
       setLoadingApis(false);
     }
-  }, [apiStatusFilter, apiSearch]);
+  }, [apiStatusFilter, debouncedApiSearch]);
 
   const loadUsers = useCallback(async () => {
     setLoadingUsers(true);
@@ -125,7 +129,7 @@ export default function AdminPanel() {
     try {
       const data = await fetchAdminUsers({
         role: roleFilter === 'all' ? undefined : roleFilter,
-        search: userSearch.trim() || undefined
+        search: debouncedUserSearch.trim() || undefined
       });
       const list = Array.isArray(data) ? data : (data.users || data.items || []);
       setUsers(list);
@@ -134,7 +138,7 @@ export default function AdminPanel() {
     } finally {
       setLoadingUsers(false);
     }
-  }, [roleFilter, userSearch]);
+  }, [roleFilter, debouncedUserSearch]);
 
   useEffect(() => {
     if (activeTab === 'overview') loadStats();

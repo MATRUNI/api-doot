@@ -241,7 +241,10 @@ export default function SystemFooter() {
           <span className="prism-content-span">
             <Zap size={15} className="prism-sankram-icon" />
             <span>Powered by <strong>Sankram</strong></span>
-            <span className={`prism-sankram-dot ${isProxyRunning ? 'online' : 'offline'}`} />
+            <span
+              className="p-pulse-dot"
+              style={isProxyRunning ? undefined : { background: 'var(--status-err)', boxShadow: 'none' }}
+            />
           </span>
         </button>
 

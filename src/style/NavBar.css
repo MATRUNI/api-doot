@@ -167,6 +167,12 @@
     color: var(--text-muted);
 }
 
+@media (max-width: 768px) {
+    .proxy-indicator .proxy-text {
+        display: none;
+    }
+}
+
 #profile-panel {
     display: flex;
     align-items: center;

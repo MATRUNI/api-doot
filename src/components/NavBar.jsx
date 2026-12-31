@@ -1,11 +1,12 @@
 import { useContext, useState, useEffect, useMemo } from 'react';
-import { motion, AnimatePresence } from 'framer-motion';
+import { motion } from 'framer-motion';
 import '../style/NavBar.css';
 import { useLocation, useNavigate } from 'react-router-dom';
 import ThemeToggle from './ThemeToogle';
 import { UserContext } from '../context/UserContext';
 import { LibraryContext } from '../context/LibraryContext';
-import { Search, Database, Book, Terminal, History, User, MessageSquareCodeIcon, Minus, Square, Copy, Pin } from 'lucide-react';
+import { ProxyContext } from '../context/ProxyContext';
+import { Search, X, Database, Book, Terminal, History, User, MessageSquareCodeIcon, Minus, Square, Copy, Pin, Server } from 'lucide-react';
 import SteedIcon from './SteedIcon';
 import { SocketContext } from '../context/SocketContext';
 import { docsRegistry } from '../docs/index.js';
@@ -20,6 +21,7 @@ function NavBar() {
     const activeBtn = (path) => location.pathname === path;
     const { user } = useContext(UserContext);
     const { APIList = [] } = useContext(LibraryContext) || {};
+    const { isProxyRunning, setIsProxyModalOpen } = useContext(ProxyContext) || {};
     const { isTerminalOpen, toggleTerminal } = useTerminal();
 
     const isChatActive = location.pathname === '/chat';
@@ -42,7 +44,7 @@ function NavBar() {
             if (!cancelled && info?.platform) {
                 setIsMobileOS(info.platform === 'android' || info.platform === 'ios');
             }
-        }).catch(() => {});
+        }).catch(() => { });
         return () => { cancelled = true; };
     }, []);
 
@@ -52,7 +54,7 @@ function NavBar() {
 
     useEffect(() => {
         if (!vyomWin?.isMaximized) return;
-        vyomWin.isMaximized().then((max) => setIsMaximized(Boolean(max))).catch(() => {});
+        vyomWin.isMaximized().then((max) => setIsMaximized(Boolean(max))).catch(() => { });
     }, [vyomWin]);
 
     const isInteractiveTarget = (target) =>
@@ -68,7 +70,7 @@ function NavBar() {
             } else {
                 setIsMaximized((prev) => !prev);
             }
-        } catch {}
+        } catch { }
     };
 
     const handleTogglePin = async () => {
@@ -77,13 +79,13 @@ function NavBar() {
         try {
             await vyomWin.setAlwaysOnTop(next);
             setIsPinned(next);
-        } catch {}
+        } catch { }
     };
 
     const handleNavMouseDown = (e) => {
         if (!vyomWin || e.button !== 0) return;
         if (isInteractiveTarget(e.target)) return;
-        vyomWin.startDrag?.().catch(() => {});
+        vyomWin.startDrag?.().catch(() => { });
     };
 
     const handleNavDoubleClick = (e) => {
@@ -93,9 +95,9 @@ function NavBar() {
     };
 
     useEffect(() => {
-      if (!isChatActive) {
-        stopRing();
-      }
+        if (!isChatActive) {
+            stopRing();
+        }
     }, [isChatActive, stopRing]);
     useEffect(() => {
         const handleKeyDown = (e) => {
@@ -155,26 +157,37 @@ function NavBar() {
 
     return (
         <>
-        <motion.nav id="utility-nav" 
-        className={`${isChatActive ? 'chat-workspace-active' : ''} ${vyomWin ? 'vyom-frameless-nav' : ''}`.trim()}
-        onMouseDown={handleNavMouseDown}
-        onDoubleClick={handleNavDoubleClick}
-        initial="hidden"
-        animate="visible"
-        {...appear}>
-            <div className="nav-group" onClick={() => { navigate('/'); }}>
-                <span id="logo"><SteedIcon className="brand-logo-icon" /> APIDoot<sub>v{(import.meta.env.VITE_VERSION)}</sub></span>
-            </div>
+            <motion.nav id="utility-nav"
+                className={`${isChatActive ? 'chat-workspace-active' : ''} ${vyomWin ? 'vyom-frameless-nav' : ''}`.trim()}
+                onMouseDown={handleNavMouseDown}
+                onDoubleClick={handleNavDoubleClick}
+                initial="hidden"
+                animate="visible"
+                {...appear}>
+                <div className="nav-group" onClick={() => { navigate('/'); }}>
+                    <span id="logo"><SteedIcon className="brand-logo-icon" /> APIDoot<sub>v{(import.meta.env.VITE_VERSION)}</sub></span>
+                </div>
 
-            <div className="nav-group main-links">
-                <button className={`btn ${activeBtn('/endpoints') ? 'active' : ""}`} onClick={() => navigate('/endpoints')}><Terminal size={14}/>Endpoints</button>
-                <button className={`btn ${activeBtn('/docs') ? 'active' : ""}`} onClick={() => navigate('/docs')} ><Book size={14}/> Docs</button>
-                <button className={`btn ${activeBtn('/console') ? 'active' : ""}`} onClick={() => navigate('/console')} ><History size={14}/> Console</button>
-                {user&&(<button className={`btn ${activeBtn('/chat') ? 'active' : ""}`} onClick={() => navigate('/chat')}><MessageSquareCodeIcon size={14}/>Chat</button>)}
-                <button className={`btn fetch-trigger ${activeBtn('/fetch') ? 'active' : ''}`} onClick={() => { navigate('/fetch'); }}><Database size={14}/> Fetch Data</button>
-            </div>
+                <div className="nav-group main-links">
+                    <button className={`btn ${activeBtn('/endpoints') ? 'active' : ""}`} onClick={() => navigate('/endpoints')}><Terminal size={14} />Endpoints</button>
+                    <button className={`btn ${activeBtn('/docs') ? 'active' : ""}`} onClick={() => navigate('/docs')} ><Book size={14} /> Docs</button>
+                    <button className={`btn ${activeBtn('/console') ? 'active' : ""}`} onClick={() => navigate('/console')} ><History size={14} /> Console</button>
+                    {user && (<button className={`btn ${activeBtn('/chat') ? 'active' : ""}`} onClick={() => navigate('/chat')}><MessageSquareCodeIcon size={14} />Chat</button>)}
+                    <button className={`btn fetch-trigger ${activeBtn('/fetch') ? 'active' : ''}`} onClick={() => { navigate('/fetch'); }}><Database size={14} /> Fetch Data</button>
+                </div>
 
             <div className="nav-group">
+                {!isMobileOS && setIsProxyModalOpen && (
+                    <button
+                        type="button"
+                        className={`p-pill p-pill-sm u-mono u-pointer proxy-indicator ${isProxyRunning ? 'c-ok' : 'c-err'}`}
+                        onClick={() => setIsProxyModalOpen(true)}
+                        title={isProxyRunning ? 'Sankram Proxy: Active (:17777) — Click to inspect' : 'Sankram Proxy: Offline — Click to setup'}
+                    >
+                        <Server size={13} />
+                        <span className="proxy-text">{isProxyRunning ? 'Active' : 'Offline'}</span>
+                    </button>
+                )}
                 <div 
                     className={`terminal-nav-trigger ${isTerminalOpen ? 'active' : ''}`}
                     onClick={toggleTerminal}
@@ -202,79 +215,79 @@ function NavBar() {
                 </div>
             </div>
             
-            <div className="nav-right-actions">
-                <ThemeToggle location='nav'/>
-                {vyomWin && (
-                    <div className="nav-group vyom-window-controls" aria-label="Window controls">
-                        <button
-                            type="button"
-                            className={`vyom-win-btn vyom-pin-btn ${isPinned ? 'active' : ''}`}
-                            onClick={handleTogglePin}
-                            title={isPinned ? 'Unpin window' : 'Always on top'}
-                        >
-                            <Pin size={13} />
-                        </button>
-                        <button
-                            type="button"
-                            className="vyom-win-btn"
-                            onClick={() => vyomWin.minimize?.()}
-                            title="Minimize"
-                        >
-                            <Minus size={14} />
-                        </button>
-                        <button
-                            type="button"
-                            className="vyom-win-btn"
-                            onClick={handleToggleMaximize}
-                            title={isMaximized ? 'Restore' : 'Maximize'}
-                        >
-                            {isMaximized ? <Copy size={12} /> : <Square size={12} />}
-                        </button>
-                        <button
-                            type="button"
-                            className="vyom-win-btn vyom-close-btn"
-                            onClick={() => vyomWin.close?.()}
-                            title="Close"
-                        >
-                            <X size={14} />
-                        </button>
-                    </div>
-                )}
-            </div>
-            {vyomWin && <div className="vyom-drag-strip" aria-hidden="true" />}
-        </motion.nav>
-        
-        <SearchModal
-            isOpen={isSearchOpen}
-            onClose={() => setIsSearchOpen(false)}
-            items={searchItemsList}
-            fields={[
-                { name: 'title', weight: 3 },
-                { name: 'category', weight: 2 },
-                { name: 'endpoint', weight: 2 },
-                { name: 'subtitle', weight: 1.5 },
-                { name: 'searchText', weight: 1 }
-            ]}
-            placeholder="Search APIs, endpoints, or docs..."
-            onSelect={handleResultClick}
-            renderItem={(item) => (
-                <>
-                    <div className="u-flex u-items-center u-gap-2 u-flex-wrap">
-                        {item.kind === 'api' ? (
-                            <span className={`p-badge m-${item.method.toLowerCase()}`}>{item.method}</span>
-                        ) : (
-                            <span className="p-badge c-brand u-mono">DOCS</span>
-                        )}
-                        <span className="u-text-sm u-semibold t-text">{item.title}</span>
-                        {item.category && <span className="p-badge u-mono" style={{ marginLeft: 'auto' }}>{item.category}</span>}
-                    </div>
-                    {item.endpoint && (
-                        <span className="u-text-xs u-mono t-brand" style={{ wordBreak: 'break-all' }}>{item.endpoint}</span>
+                <div className="nav-right-actions">
+                    <ThemeToggle location='nav' />
+                    {vyomWin && (
+                        <div className="nav-group vyom-window-controls" aria-label="Window controls">
+                            <button
+                                type="button"
+                                className={`vyom-win-btn vyom-pin-btn ${isPinned ? 'active' : ''}`}
+                                onClick={handleTogglePin}
+                                title={isPinned ? 'Unpin window' : 'Always on top'}
+                            >
+                                <Pin size={13} />
+                            </button>
+                            <button
+                                type="button"
+                                className="vyom-win-btn"
+                                onClick={() => vyomWin.minimize?.()}
+                                title="Minimize"
+                            >
+                                <Minus size={14} />
+                            </button>
+                            <button
+                                type="button"
+                                className="vyom-win-btn"
+                                onClick={handleToggleMaximize}
+                                title={isMaximized ? 'Restore' : 'Maximize'}
+                            >
+                                {isMaximized ? <Copy size={12} /> : <Square size={12} />}
+                            </button>
+                            <button
+                                type="button"
+                                className="vyom-win-btn vyom-close-btn"
+                                onClick={() => vyomWin.close?.()}
+                                title="Close"
+                            >
+                                <X size={14} />
+                            </button>
+                        </div>
                     )}
-                    {item.subtitle && <span className="u-text-xs u-muted">{item.subtitle}</span>}
-                </>
-            )}
-        />
+                </div>
+                {vyomWin && <div className="vyom-drag-strip" aria-hidden="true" />}
+            </motion.nav>
+
+            <SearchModal
+                isOpen={isSearchOpen}
+                onClose={() => setIsSearchOpen(false)}
+                items={searchItemsList}
+                fields={[
+                    { name: 'title', weight: 3 },
+                    { name: 'category', weight: 2 },
+                    { name: 'endpoint', weight: 2 },
+                    { name: 'subtitle', weight: 1.5 },
+                    { name: 'searchText', weight: 1 }
+                ]}
+                placeholder="Search APIs, endpoints, or docs..."
+                onSelect={handleResultClick}
+                renderItem={(item) => (
+                    <>
+                        <div className="u-flex u-items-center u-gap-2 u-flex-wrap">
+                            {item.kind === 'api' ? (
+                                <span className={`p-badge m-${item.method.toLowerCase()}`}>{item.method}</span>
+                            ) : (
+                                <span className="p-badge c-brand u-mono">DOCS</span>
+                            )}
+                            <span className="u-text-sm u-semibold t-text">{item.title}</span>
+                            {item.category && <span className="p-badge u-mono" style={{ marginLeft: 'auto' }}>{item.category}</span>}
+                        </div>
+                        {item.endpoint && (
+                            <span className="u-text-xs u-mono t-brand" style={{ wordBreak: 'break-all' }}>{item.endpoint}</span>
+                        )}
+                        {item.subtitle && <span className="u-text-xs u-muted">{item.subtitle}</span>}
+                    </>
+                )}
+            />
         </>
     );
 }

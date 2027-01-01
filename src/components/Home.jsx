@@ -1,4 +1,4 @@
-import { Suspense, useContext, useCallback, useEffect } from 'react'
+import { Suspense, useContext, useCallback, useEffect, useState } from 'react'
 import NavBar from './NavBar'
 import { Outlet, useNavigate, useLocation } from 'react-router-dom'
 import StartBootLoader from './StartBootLoader'
@@ -25,6 +25,8 @@ import {
   MessageSquare,
   Code2,
   Shield,
+  ChevronLeft,
+  ChevronRight,
 } from 'lucide-react'
 
 function HomeContent() {
@@ -33,6 +35,9 @@ function HomeContent() {
   const { confirm } = useConfirm()
   const navigate = useNavigate()
   const location = useLocation()
+  const [dockExpanded, setDockExpanded] = useState(true)
+  const canAccessStudio = Boolean(user && (user.role === 'dev' || user.role === 'admin'))
+  const isAdmin = Boolean(user && user.role === 'admin')
 
   // Dynamically calculate distance from viewport bottom to top of footer
   // so the floating workspace menu button and open menu stay cleanly floating above footer
@@ -185,6 +190,24 @@ function HomeContent() {
           )
         },
       },
+      ...(canAccessStudio
+        ? [
+            {
+              label: 'Developer Studio',
+              icon: Code2,
+              onClick: () => navigate('/studio'),
+            },
+            ...(isAdmin
+              ? [
+                  {
+                    label: 'Admin Panel',
+                    icon: Shield,
+                    onClick: () => navigate('/admin'),
+                  },
+                ]
+              : []),
+          ]
+        : []),
       { type: 'separator' },
       { type: 'header', label: 'Preferences' },
       {
@@ -242,7 +265,7 @@ function HomeContent() {
         },
       },
     ], { anchor: isBottomRight ? 'bottom-right' : null })
-  }, [isOpen, closeContextMenu, openContextMenu, navigate, copyToClipboard, confirm])
+  }, [isOpen, closeContextMenu, openContextMenu, navigate, copyToClipboard, confirm, user, canAccessStudio, isAdmin])
 
   // Direct keyboard shortcut listener to open context menu:
   // - Alt + M (Universal, works on all laptops)
@@ -309,6 +332,60 @@ function HomeContent() {
       </div>
 
       <SystemFooter />
+
+      {/* Vue-style Floating Dev / Admin Quick-Access Pill */}
+      {canAccessStudio && (
+        <div
+          className={`workspace-devtools-dock ${dockExpanded ? 'expanded' : 'collapsed'}`}
+          role="navigation"
+          aria-label="Developer and Admin Quick Access"
+        >
+          {dockExpanded ? (
+            <>
+              <button
+                type="button"
+                className={`dock-item ${location.pathname === '/studio' ? 'active' : ''}`}
+                onClick={() => navigate('/studio')}
+                title="Open Developer Studio"
+              >
+                <Code2 size={14} />
+                <span className="dock-label">Dev Studio</span>
+              </button>
+              {isAdmin && (
+                <button
+                  type="button"
+                  className={`dock-item ${location.pathname === '/admin' ? 'active' : ''}`}
+                  onClick={() => navigate('/admin')}
+                  title="Open Admin Panel"
+                >
+                  <Shield size={14} />
+                  <span className="dock-label">Admin</span>
+                </button>
+              )}
+              <button
+                type="button"
+                className="dock-toggle"
+                onClick={() => setDockExpanded(false)}
+                title="Collapse Quick Access"
+                aria-label="Collapse Quick Access"
+              >
+                <ChevronLeft size={13} />
+              </button>
+            </>
+          ) : (
+            <button
+              type="button"
+              className="dock-toggle"
+              onClick={() => setDockExpanded(true)}
+              title="Expand Dev / Admin Quick Access"
+              aria-label="Expand Dev / Admin Quick Access"
+            >
+              <Code2 size={14} />
+              <ChevronRight size={13} />
+            </button>
+          )}
+        </div>
+      )}
 
       {/* Floating Workspace Menu Button (Accessible by Mouse Click or Keyboard Tab + Enter) */}
       <button

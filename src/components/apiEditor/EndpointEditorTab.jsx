@@ -1,9 +1,42 @@
 import { useState, useEffect } from 'react';
 import { Plus, Trash2, Menu, Play, X, FileCode, Copy, Check } from 'lucide-react';
+import {
+  VscArrowDown,
+  VscArrowUp,
+  VscSync,
+  VscEdit,
+  VscTrash,
+  VscEye,
+  VscSettings,
+  VscSymbolMisc
+} from 'react-icons/vsc';
 import CodeMirrorEditor from '../utility_Components/CodeMirrorEditor';
 import { CustomDropdown } from '../utility_Components/CustomDropdown';
 import EndpointSidebar from './EndpointSidebar';
 import { METHOD_OPTIONS, runEndpointTest, buildEndpointDootJson } from './apiEditorHelpers';
+
+const NO_BODY_METHODS = new Set(['GET', 'HEAD']);
+
+const METHOD_META = {
+  GET: { color: 'var(--method-get)', Icon: VscArrowDown },
+  POST: { color: 'var(--method-post)', Icon: VscArrowUp },
+  PUT: { color: 'var(--method-put)', Icon: VscSync },
+  PATCH: { color: 'var(--method-patch)', Icon: VscEdit },
+  DELETE: { color: 'var(--method-delete)', Icon: VscTrash },
+  HEAD: { color: '#ec4899', Icon: VscEye },
+  OPTIONS: { color: '#818cf8', Icon: VscSettings },
+  ANY: { color: '#14b8a6', Icon: VscSymbolMisc }
+};
+
+const COLORED_METHOD_OPTIONS = METHOD_OPTIONS.map((opt) => {
+  const meta = METHOD_META[opt.value] || { color: 'var(--text-main)', Icon: VscSymbolMisc };
+  const IconComp = meta.Icon;
+  return {
+    ...opt,
+    color: meta.color,
+    icon: <IconComp size={14} style={{ color: meta.color, flexShrink: 0 }} />
+  };
+});
 
 export default function EndpointEditorTab({
   configForm,
@@ -26,10 +59,18 @@ export default function EndpointEditorTab({
   const [copiedDoot, setCopiedDoot] = useState(false);
 
   const activeEp = endpoints[selectedEpIdx] || endpoints[0];
+  const activeMethod = String(activeEp?.method || 'GET').toUpperCase();
+  const isBodyDisabled = NO_BODY_METHODS.has(activeMethod);
 
   useEffect(() => {
     setTestResult(null);
   }, [selectedEpIdx]);
+
+  useEffect(() => {
+    if (isBodyDisabled && epCodeSection === 'body') {
+      setEpCodeSection('response');
+    }
+  }, [isBodyDisabled, epCodeSection]);
 
   useEffect(() => {
     if (!isMobile) setDrawerOpen(false);
@@ -49,24 +90,28 @@ export default function EndpointEditorTab({
 
   const sectionMap = {
     defaultParams: {
+      btnLabel: 'Path Params',
       label: 'Default Path Params (JSON)',
       field: 'defaultParamsText',
       placeholder: '{}',
       lang: 'json'
     },
     queryParams: {
+      btnLabel: 'Query Params',
       label: 'Query Params (JSON Array)',
       field: 'queryParamsText',
       placeholder: '[{"name": "q", "placeholder": "octocat"}]',
       lang: 'json'
     },
     body: {
+      btnLabel: 'Body',
       label: 'Request Body (Optional JSON)',
       field: 'bodyText',
       placeholder: 'Leave blank for GET/HEAD',
       lang: 'json'
     },
     response: {
+      btnLabel: 'Response',
       label: `Sample Response (${responseType || 'JSON'})`,
       field: 'responseText',
       placeholder: '{"ok": true}',
@@ -78,7 +123,7 @@ export default function EndpointEditorTab({
 
   return (
     <div className="u-flex u-flex-col u-gap-4">
-      <div className="p-panel u-p-4 u-grid u-grid-2 u-gap-3">
+      <div className={`p-panel ${isMobile ? 'u-p-3' : 'u-p-4'} u-grid u-grid-2 u-gap-3`}>
         <div className="u-flex u-flex-col u-gap-1">
           <label className="p-label">Docs Title</label>
           <input
@@ -182,10 +227,10 @@ export default function EndpointEditorTab({
         )}
 
         {activeEp && (
-          <div className="p-panel u-p-4 u-flex u-flex-col u-gap-3" style={{ flex: 1, minWidth: 0, width: '100%' }}>
+          <div className={`p-panel ${isMobile ? 'u-p-3' : 'u-p-4'} u-flex u-flex-col u-gap-3`} style={{ flex: 1, minWidth: 0, width: '100%' }}>
             <div className="u-flex u-items-center u-justify-between u-flex-wrap u-gap-2">
               <span className="p-label">Endpoint #{selectedEpIdx + 1}</span>
-              <div className="u-flex u-items-center u-gap-2">
+              <div className="u-flex u-items-center u-flex-wrap u-gap-2">
                 <button
                   type="button"
                   className={`p-btn p-btn-sm ${showDoot ? 'c-brand' : ''}`}
@@ -230,7 +275,7 @@ export default function EndpointEditorTab({
                 <label className="p-label">Method</label>
                 <CustomDropdown
                   value={activeEp.method}
-                  options={METHOD_OPTIONS}
+                  options={COLORED_METHOD_OPTIONS}
                   onChange={(e) => onUpdateEndpointField(selectedEpIdx, 'method', e.target.value)}
                 />
               </div>
@@ -260,17 +305,37 @@ export default function EndpointEditorTab({
 
             <div className="u-flex u-flex-col u-gap-2">
               <div className="u-flex u-items-center u-justify-between u-flex-wrap u-gap-2">
-                <label className="p-label">{activeSection.label}</label>
-                <div style={{ minWidth: 230 }}>
-                  <CustomDropdown
-                    value={epCodeSection}
-                    options={Object.entries(sectionMap).map(([key, cfg]) => ({
-                      value: key,
-                      label: cfg.label
-                    }))}
-                    onChange={(e) => setEpCodeSection(e.target.value)}
-                  />
+                <div className="u-flex u-items-center u-gap-2 u-flex-wrap">
+                  {Object.entries(sectionMap).map(([key, cfg]) => {
+                    const disabled = key === 'body' && isBodyDisabled;
+                    const hasContent = !disabled && Boolean(String(activeEp[cfg.field] || '').trim());
+                    return (
+                      <button
+                        key={key}
+                        type="button"
+                        disabled={disabled}
+                        title={disabled ? `Request body is not supported for ${activeMethod} requests` : undefined}
+                        className={`p-btn p-btn-sm ${epCodeSection === key && !disabled ? 'c-brand' : ''}`}
+                        onClick={() => setEpCodeSection(key)}
+                      >
+                        {cfg.btnLabel}
+                        {hasContent && (
+                          <span
+                            style={{
+                              width: 6,
+                              height: 6,
+                              borderRadius: '50%',
+                              background: 'var(--brand-color)',
+                              display: 'inline-block',
+                              opacity: epCodeSection === key ? 1 : 0.75
+                            }}
+                          />
+                        )}
+                      </button>
+                    );
+                  })}
                 </div>
+                <label className="p-label">{activeSection.label}</label>
               </div>
               <div
                 className="p-panel"

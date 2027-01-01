@@ -1,4 +1,4 @@
-import { useState, useEffect, useCallback, useContext } from 'react';
+import { useState, useEffect, useCallback, useContext, useMemo } from 'react';
 import {
   Shield,
   BarChart3,
@@ -12,7 +12,10 @@ import {
   AlertTriangle,
   ExternalLink,
   Ban,
-  UserCheck
+  UserCheck,
+  ArrowUpDown,
+  ArrowUp,
+  ArrowDown
 } from 'lucide-react';
 import { UserContext } from '../context/UserContext';
 import {
@@ -29,37 +32,34 @@ import {
 import ApiConfigEditor from './ApiConfigEditor';
 import { CustomDropdown } from './utility_Components/CustomDropdown';
 import { useDebouncedValue } from './search/searchService';
+import {
+  API_STATUS_FILTERS,
+  API_SORT_OPTIONS,
+  statusBadgeClass,
+  roleBadgeClass,
+  getDeveloperName,
+  getEndpointCount,
+  countApisByStatus,
+  filterAndSortApis,
+  filterUsers
+} from '../utils/apiListUtils';
+import { sortList, countByKey } from '../utils/listUtils';
 
-const API_STATUS_FILTERS = ['all', 'published', 'pending', 'draft', 'rejected'];
 const ROLE_FILTERS = ['all', 'user', 'dev', 'admin'];
 const ROLES = ['user', 'dev', 'admin'];
-
-function statusBadgeClass(status) {
-  switch (String(status || '').toLowerCase()) {
-    case 'published':
-    case 'active':
-      return 'c-ok';
-    case 'pending':
-      return 'c-warn';
-    case 'rejected':
-    case 'suspended':
-    case 'banned':
-      return 'c-err';
-    default:
-      return '';
-  }
-}
-
-function roleBadgeClass(role) {
-  switch (String(role || 'user').toLowerCase()) {
-    case 'admin':
-      return 'c-err';
-    case 'dev':
-      return 'c-brand';
-    default:
-      return '';
-  }
-}
+const USER_SORT_OPTIONS = [
+  { value: 'default', label: 'Sort: Default' },
+  { value: 'name', label: 'Sort: Name' },
+  { value: 'email', label: 'Sort: Email' },
+  { value: 'role', label: 'Sort: Role' },
+  { value: 'status', label: 'Sort: Status' }
+];
+const USER_SORT_ACCESSORS = {
+  name: (u) => u?.username || u?.name || '',
+  email: 'email',
+  role: (u) => u?.role || 'user',
+  status: (u) => (u?.isActive !== false && u?.status !== 'suspended' && u?.status !== 'banned' ? 'active' : 'suspended')
+};
 
 export default function AdminPanel() {
   const { user: currentUser } = useContext(UserContext);
@@ -75,6 +75,8 @@ export default function AdminPanel() {
   const [apis, setApis] = useState([]);
   const [loadingApis, setLoadingApis] = useState(false);
   const [apiStatusFilter, setApiStatusFilter] = useState('all');
+  const [apiSort, setApiSort] = useState('default');
+  const [apiSortDir, setApiSortDir] = useState('asc');
   const [apiSearch, setApiSearch] = useState('');
   const [editingId, setEditingId] = useState(null);
   const [editingData, setEditingData] = useState(null);
@@ -87,11 +89,19 @@ export default function AdminPanel() {
   const [users, setUsers] = useState([]);
   const [loadingUsers, setLoadingUsers] = useState(false);
   const [roleFilter, setRoleFilter] = useState('all');
+  const [userSort, setUserSort] = useState('default');
+  const [userSortDir, setUserSortDir] = useState('asc');
   const [userSearch, setUserSearch] = useState('');
   const [updatingUserId, setUpdatingUserId] = useState(null);
 
   const debouncedApiSearch = useDebouncedValue(apiSearch, 300);
   const debouncedUserSearch = useDebouncedValue(userSearch, 300);
+
+  useEffect(() => {
+    if (!notice) return;
+    const timer = setTimeout(() => setNotice(''), 3500);
+    return () => clearTimeout(timer);
+  }, [notice]);
 
   const loadStats = useCallback(async () => {
     setLoadingStats(true);
@@ -110,10 +120,7 @@ export default function AdminPanel() {
     setLoadingApis(true);
     setError('');
     try {
-      const data = await fetchAdminApis({
-        status: apiStatusFilter === 'all' ? undefined : apiStatusFilter,
-        search: debouncedApiSearch.trim() || undefined
-      });
+      const data = await fetchAdminApis();
       const list = Array.isArray(data) ? data : (data.apis || data.items || []);
       setApis(list);
     } catch (err) {
@@ -121,16 +128,13 @@ export default function AdminPanel() {
     } finally {
       setLoadingApis(false);
     }
-  }, [apiStatusFilter, debouncedApiSearch]);
+  }, []);
 
   const loadUsers = useCallback(async () => {
     setLoadingUsers(true);
     setError('');
     try {
-      const data = await fetchAdminUsers({
-        role: roleFilter === 'all' ? undefined : roleFilter,
-        search: debouncedUserSearch.trim() || undefined
-      });
+      const data = await fetchAdminUsers();
       const list = Array.isArray(data) ? data : (data.users || data.items || []);
       setUsers(list);
     } catch (err) {
@@ -138,7 +142,30 @@ export default function AdminPanel() {
     } finally {
       setLoadingUsers(false);
     }
-  }, [roleFilter, debouncedUserSearch]);
+  }, []);
+
+  const apiStatusCounts = useMemo(() => countApisByStatus(apis, API_STATUS_FILTERS), [apis]);
+
+  const filteredApis = useMemo(
+    () =>
+      filterAndSortApis(apis, {
+        statusFilter: apiStatusFilter,
+        search: debouncedApiSearch,
+        sortBy: apiSort,
+        sortDir: apiSortDir
+      }),
+    [apis, apiStatusFilter, debouncedApiSearch, apiSort, apiSortDir]
+  );
+
+  const userRoleCounts = useMemo(
+    () => countByKey(users, (u) => u?.role || 'user', ROLE_FILTERS),
+    [users]
+  );
+
+  const filteredUsers = useMemo(() => {
+    const list = filterUsers(users, { roleFilter, search: debouncedUserSearch });
+    return sortList(list, { sortBy: userSort, sortDir: userSortDir, accessors: USER_SORT_ACCESSORS });
+  }, [users, roleFilter, debouncedUserSearch, userSort, userSortDir]);
 
   useEffect(() => {
     if (activeTab === 'overview') loadStats();
@@ -257,12 +284,12 @@ export default function AdminPanel() {
   return (
     <div
       className="t-bg t-text u-flex u-flex-col u-gap-4 u-w-full"
-      style={{ padding: '92px 24px 96px', boxSizing: 'border-box', overflowX: 'hidden' }}
+      style={{ padding: '8px clamp(10px, 3vw, 24px) 96px', boxSizing: 'border-box', overflowX: 'hidden' }}
     >
       {/* Header */}
-      <div className="p-card u-p-6 u-flex u-items-center u-justify-between u-flex-wrap u-gap-3">
+      <div className="p-card u-p-4 u-flex u-items-center u-justify-between u-flex-wrap u-gap-3">
         <div className="u-flex u-flex-col u-gap-1">
-          <div className="u-flex u-items-center u-gap-2 t-config u-mono u-text-xs u-bold">
+          <div className="u-flex u-items-center u-gap-2 t-brand u-mono u-text-xs u-bold">
             <Shield size={16} />
             <span>ADMIN_PANEL</span>
           </div>
@@ -374,44 +401,72 @@ export default function AdminPanel() {
                     className={`p-btn p-btn-sm u-mono ${apiStatusFilter === st ? 'c-brand' : ''}`}
                     onClick={() => setApiStatusFilter(st)}
                   >
-                    {st.toUpperCase()}
+                    {st.toUpperCase()} ({apiStatusCounts[st] ?? 0})
                   </button>
                 ))}
               </div>
 
-              <div className="u-flex u-items-stretch u-gap-2" style={{ flex: '1 1 240px', maxWidth: 360 }}>
-                <div className="u-flex u-items-center u-gap-2 u-flex-1">
-                  <Search size={14} className="u-muted" style={{ flexShrink: 0 }} />
-                  <input
-                    type="text"
-                    className="p-input u-text-xs"
-                    placeholder="Search all APIs..."
-                    value={apiSearch}
-                    onChange={(e) => setApiSearch(e.target.value)}
-                  />
+              <div className="u-flex u-items-center u-gap-2 u-flex-wrap" style={{ flex: '1 1 320px', justifyContent: 'flex-end' }}>
+                <div className="u-flex u-items-center u-gap-1">
+                  <div style={{ minWidth: 155 }}>
+                    <CustomDropdown
+                      value={apiSort}
+                      options={API_SORT_OPTIONS}
+                      icon={<ArrowUpDown size={13} />}
+                      onChange={(e) => {
+                        const nextSort = e.target.value;
+                        setApiSort(nextSort);
+                        setApiSortDir(nextSort === 'endpoints' ? 'desc' : 'asc');
+                      }}
+                    />
+                  </div>
+                  {apiSort !== 'default' && (
+                    <button
+                      type="button"
+                      className="p-btn p-btn-icon"
+                      onClick={() => setApiSortDir((d) => (d === 'asc' ? 'desc' : 'asc'))}
+                      title={apiSortDir === 'asc' ? 'Ascending (click to reverse)' : 'Descending (click to reverse)'}
+                    >
+                      {apiSortDir === 'asc' ? <ArrowUp size={13} /> : <ArrowDown size={13} />}
+                    </button>
+                  )}
                 </div>
-                <button
-                  type="button"
-                  className="p-btn"
-                  style={{ padding: '0 12px' }}
-                  onClick={loadApis}
-                  disabled={loadingApis}
-                  title="Refresh APIs"
-                >
-                  <RefreshCw size={14} className={loadingApis ? 'u-spin' : ''} />
-                </button>
+
+                <div className="u-flex u-items-stretch u-gap-2" style={{ flex: '1 1 200px', maxWidth: 320 }}>
+                  <div className="u-flex u-items-center u-gap-2 u-flex-1">
+                    <Search size={14} className="u-muted" style={{ flexShrink: 0 }} />
+                    <input
+                      type="text"
+                      className="p-input u-text-xs"
+                      placeholder="Search all APIs..."
+                      value={apiSearch}
+                      onChange={(e) => setApiSearch(e.target.value)}
+                    />
+                  </div>
+                  <button
+                    type="button"
+                    className="p-btn"
+                    style={{ padding: '0 12px' }}
+                    onClick={loadApis}
+                    disabled={loadingApis}
+                    title="Refresh APIs"
+                  >
+                    <RefreshCw size={14} className={loadingApis ? 'u-spin' : ''} />
+                  </button>
+                </div>
               </div>
             </div>
 
             {loadingApis ? (
               <div className="p-card u-p-6 u-muted u-mono u-text-xs">LOADING_ALL_APIS...</div>
-            ) : apis.length === 0 ? (
+            ) : filteredApis.length === 0 ? (
               <div className="p-card u-p-6 u-muted u-text-sm u-text-center">No APIs match the current filter.</div>
             ) : (
               <div className="u-flex u-flex-col u-gap-3">
-                {apis.map((api) => {
+                {filteredApis.map((api) => {
                   const id = api._id || api.id;
-                  const ownerLabel = api.owner?.username || api.owner?.email || api.author || 'system';
+                  const ownerLabel = getDeveloperName(api);
+                  const epCount = getEndpointCount(api);
                   const isBusy = updatingApiId === id || loadingDetailId === id;
                   const isConfirming = confirmDeleteApiId === id;
 
@@ -424,6 +479,7 @@ export default function AdminPanel() {
                           </span>
                           <span className="u-bold u-text-sm">{api.name}</span>
                           {api.category && <span className="p-badge u-mono">{api.category}</span>}
+                          {epCount > 0 && <span className="p-badge u-mono">{epCount} ep</span>}
                           {api.status && (
                             <span className={`p-badge u-mono ${statusBadgeClass(api.status)}`}>
                               {String(api.status).toUpperCase()}
@@ -516,42 +572,68 @@ export default function AdminPanel() {
                   className={`p-btn p-btn-sm u-mono ${roleFilter === r ? 'c-brand' : ''}`}
                   onClick={() => setRoleFilter(r)}
                 >
-                  {r.toUpperCase()}
+                  {r.toUpperCase()} ({userRoleCounts[r] ?? 0})
                 </button>
               ))}
             </div>
 
-            <div className="u-flex u-items-stretch u-gap-2" style={{ flex: '1 1 240px', maxWidth: 360 }}>
-              <div className="u-flex u-items-center u-gap-2 u-flex-1">
-                <Search size={14} className="u-muted" style={{ flexShrink: 0 }} />
-                <input
-                  type="text"
-                  className="p-input u-text-xs"
-                  placeholder="Search users by name or email..."
-                  value={userSearch}
-                  onChange={(e) => setUserSearch(e.target.value)}
-                />
+            <div className="u-flex u-items-center u-gap-2 u-flex-wrap" style={{ flex: '1 1 320px', justifyContent: 'flex-end' }}>
+              <div className="u-flex u-items-center u-gap-1">
+                <div style={{ minWidth: 150 }}>
+                  <CustomDropdown
+                    value={userSort}
+                    options={USER_SORT_OPTIONS}
+                    icon={<ArrowUpDown size={13} />}
+                    onChange={(e) => {
+                      setUserSort(e.target.value);
+                      setUserSortDir('asc');
+                    }}
+                  />
+                </div>
+                {userSort !== 'default' && (
+                  <button
+                    type="button"
+                    className="p-btn p-btn-icon"
+                    onClick={() => setUserSortDir((d) => (d === 'asc' ? 'desc' : 'asc'))}
+                    title={userSortDir === 'asc' ? 'Ascending (click to reverse)' : 'Descending (click to reverse)'}
+                  >
+                    {userSortDir === 'asc' ? <ArrowUp size={13} /> : <ArrowDown size={13} />}
+                  </button>
+                )}
               </div>
-              <button
-                type="button"
-                className="p-btn"
-                style={{ padding: '0 12px' }}
-                onClick={loadUsers}
-                disabled={loadingUsers}
-                title="Refresh Users"
-              >
-                <RefreshCw size={14} className={loadingUsers ? 'u-spin' : ''} />
-              </button>
+
+              <div className="u-flex u-items-stretch u-gap-2" style={{ flex: '1 1 200px', maxWidth: 320 }}>
+                <div className="u-flex u-items-center u-gap-2 u-flex-1">
+                  <Search size={14} className="u-muted" style={{ flexShrink: 0 }} />
+                  <input
+                    type="text"
+                    className="p-input u-text-xs"
+                    placeholder="Search users by name or email..."
+                    value={userSearch}
+                    onChange={(e) => setUserSearch(e.target.value)}
+                  />
+                </div>
+                <button
+                  type="button"
+                  className="p-btn"
+                  style={{ padding: '0 12px' }}
+                  onClick={loadUsers}
+                  disabled={loadingUsers}
+                  title="Refresh Users"
+                >
+                  <RefreshCw size={14} className={loadingUsers ? 'u-spin' : ''} />
+                </button>
+              </div>
             </div>
           </div>
 
           {loadingUsers ? (
             <div className="p-card u-p-6 u-muted u-mono u-text-xs">LOADING_USERS...</div>
-          ) : users.length === 0 ? (
+          ) : filteredUsers.length === 0 ? (
             <div className="p-card u-p-6 u-muted u-text-sm u-text-center">No users found.</div>
           ) : (
             <div className="u-flex u-flex-col u-gap-3">
-              {users.map((u) => {
+              {filteredUsers.map((u) => {
                 const uid = u._id || u.id;
                 const isSelf = currentUser && (currentUser.email === u.email || currentUser._id === uid || currentUser.id === uid);
                 const isActive = u.isActive !== false && u.status !== 'suspended' && u.status !== 'banned';

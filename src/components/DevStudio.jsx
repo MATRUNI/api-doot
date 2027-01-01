@@ -1,5 +1,5 @@
-import { useState, useEffect, useCallback } from 'react';
-import { Code2, Plus, RefreshCw, Pencil, Trash2, Search, AlertTriangle, CheckCircle2, ExternalLink } from 'lucide-react';
+import { useState, useEffect, useCallback, useMemo } from 'react';
+import { Code2, Plus, RefreshCw, Pencil, Trash2, Search, AlertTriangle, CheckCircle2, ExternalLink, ArrowUpDown, ArrowUp, ArrowDown } from 'lucide-react';
 import {
   fetchDevApis,
   fetchDevApiDetail,
@@ -9,22 +9,15 @@ import {
   importDootfileDev
 } from '../services/devAdminApi';
 import ApiConfigEditor from './ApiConfigEditor';
+import { CustomDropdown } from './utility_Components/CustomDropdown';
 import { useDebouncedValue } from './search/searchService';
-
-const STATUS_FILTERS = ['all', 'published', 'pending', 'draft', 'rejected'];
-
-function statusBadgeClass(status) {
-  switch (String(status || '').toLowerCase()) {
-    case 'published':
-      return 'c-ok';
-    case 'pending':
-      return 'c-warn';
-    case 'rejected':
-      return 'c-err';
-    default:
-      return '';
-  }
-}
+import {
+  API_STATUS_FILTERS as STATUS_FILTERS,
+  API_SORT_OPTIONS,
+  statusBadgeClass,
+  countApisByStatus,
+  filterAndSortApis
+} from '../utils/apiListUtils';
 
 export default function DevStudio() {
   const [apis, setApis] = useState([]);
@@ -33,6 +26,8 @@ export default function DevStudio() {
   const [notice, setNotice] = useState('');
 
   const [statusFilter, setStatusFilter] = useState('all');
+  const [sortBy, setSortBy] = useState('default');
+  const [sortDir, setSortDir] = useState('asc');
   const [searchQuery, setSearchQuery] = useState('');
   const debouncedSearch = useDebouncedValue(searchQuery, 300);
 
@@ -47,10 +42,7 @@ export default function DevStudio() {
     setLoading(true);
     setError('');
     try {
-      const data = await fetchDevApis({
-        status: statusFilter === 'all' ? undefined : statusFilter,
-        search: debouncedSearch.trim() || undefined
-      });
+      const data = await fetchDevApis();
       const list = Array.isArray(data) ? data : (data.apis || data.items || []);
       setApis(list);
     } catch (err) {
@@ -58,7 +50,14 @@ export default function DevStudio() {
     } finally {
       setLoading(false);
     }
-  }, [statusFilter, debouncedSearch]);
+  }, []);
+
+  const statusCounts = useMemo(() => countApisByStatus(apis, STATUS_FILTERS), [apis]);
+
+  const filteredApis = useMemo(
+    () => filterAndSortApis(apis, { statusFilter, search: debouncedSearch, sortBy, sortDir }),
+    [apis, statusFilter, debouncedSearch, sortBy, sortDir]
+  );
 
   useEffect(() => {
     if (mode === 'list') {
@@ -213,27 +212,54 @@ export default function DevStudio() {
                   className={`p-btn p-btn-sm u-mono ${statusFilter === st ? 'c-brand' : ''}`}
                   onClick={() => setStatusFilter(st)}
                 >
-                  {st.toUpperCase()}
+                  {st.toUpperCase()} ({statusCounts[st] ?? 0})
                 </button>
               ))}
             </div>
 
-            <div className="u-flex u-items-center u-gap-2" style={{ minWidth: 240, flex: '1 1 260px', maxWidth: 360 }}>
-              <Search size={14} className="u-muted" />
-              <input
-                type="text"
-                className="p-input u-text-xs"
-                placeholder="Search your APIs..."
-                value={searchQuery}
-                onChange={(e) => setSearchQuery(e.target.value)}
-              />
+            <div className="u-flex u-items-center u-gap-2 u-flex-wrap" style={{ flex: '1 1 320px', justifyContent: 'flex-end' }}>
+              <div className="u-flex u-items-center u-gap-1">
+                <div style={{ minWidth: 155 }}>
+                  <CustomDropdown
+                    value={sortBy}
+                    options={API_SORT_OPTIONS}
+                    icon={<ArrowUpDown size={13} />}
+                    onChange={(e) => {
+                      const nextSort = e.target.value;
+                      setSortBy(nextSort);
+                      setSortDir(nextSort === 'endpoints' ? 'desc' : 'asc');
+                    }}
+                  />
+                </div>
+                {sortBy !== 'default' && (
+                  <button
+                    type="button"
+                    className="p-btn p-btn-icon"
+                    onClick={() => setSortDir((d) => (d === 'asc' ? 'desc' : 'asc'))}
+                    title={sortDir === 'asc' ? 'Ascending (click to reverse)' : 'Descending (click to reverse)'}
+                  >
+                    {sortDir === 'asc' ? <ArrowUp size={13} /> : <ArrowDown size={13} />}
+                  </button>
+                )}
+              </div>
+
+              <div className="u-flex u-items-center u-gap-2" style={{ minWidth: 200, flex: '1 1 220px', maxWidth: 320 }}>
+                <Search size={14} className="u-muted" />
+                <input
+                  type="text"
+                  className="p-input u-text-xs"
+                  placeholder="Search your APIs..."
+                  value={searchQuery}
+                  onChange={(e) => setSearchQuery(e.target.value)}
+                />
+              </div>
             </div>
           </div>
 
           {/* API List */}
           {loading ? (
             <div className="p-card u-p-6 u-muted u-mono u-text-xs">LOADING_DEV_APIS...</div>
-          ) : apis.length === 0 ? (
+          ) : filteredApis.length === 0 ? (
             <div className="p-card u-p-6 u-flex u-flex-col u-items-center u-gap-3 u-text-center">
               <p className="u-muted u-text-sm" style={{ margin: 0 }}>
                 No APIs found{statusFilter !== 'all' ? ` with status "${statusFilter}"` : ''}.
@@ -244,7 +270,7 @@ export default function DevStudio() {
             </div>
           ) : (
             <div className="u-flex u-flex-col u-gap-3">
-              {apis.map((api) => {
+              {filteredApis.map((api) => {
                 const id = api._id || api.id;
                 const isConfirming = confirmDeleteId === id;
                 const isLoadingThis = loadingDetailId === id;

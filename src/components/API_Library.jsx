@@ -1,4 +1,4 @@
-import React, { memo, useContext, useCallback } from 'react';
+import React, { memo, useContext, useCallback, useState, useMemo } from 'react';
 import { RequestContext } from '../context/RequestContext';
 import { useNavigate } from 'react-router-dom';
 import { LibraryContext } from '../context/LibraryContext';
@@ -15,18 +15,66 @@ import {
   Link, 
   Tag, 
   User, 
-  Layers 
+  Layers,
+  Search,
+  ArrowUpDown,
+  ArrowUp,
+  ArrowDown,
+  RefreshCw
 } from 'lucide-react';
 import { motion } from 'framer-motion';
 import { cardVariants, gridVariants } from '../animations/Motion';
 import { generateCodeSnippet } from '../utils/codeGenerators';
+import { CustomDropdown } from './utility_Components/CustomDropdown';
+import { sortList, filterList } from '../utils/listUtils';
+import { getDeveloperName } from '../utils/apiListUtils';
 
-function API_Library() {
+const LIBRARY_SORT_OPTIONS = [
+  { value: 'default', label: 'Sort: Default' },
+  { value: 'name', label: 'Sort: Name' },
+  { value: 'developer', label: 'Sort: Developer' },
+  { value: 'category', label: 'Sort: Category' },
+  { value: 'method', label: 'Sort: Method' }
+];
+
+const LIBRARY_SORT_ACCESSORS = {
+  name: 'name',
+  developer: (api) => getDeveloperName(api),
+  category: 'category',
+  method: 'method'
+};
+
+const LIBRARY_SEARCH_FIELDS = [
+  'name',
+  'description',
+  'category',
+  'method',
+  'endpoint',
+  (api) => getDeveloperName(api)
+];
+
+function API_Library({ onRefresh }) {
   const { setURL, setMethod } = useContext(RequestContext);
   const { APIList } = useContext(LibraryContext);
   const { handleAddTab } = useContext(TabContext) || {};
   const { openContextMenu, copyToClipboard } = useContext(ContextMenuContext);
   const navigate = useNavigate();
+
+  const [searchQuery, setSearchQuery] = useState('');
+  const [sortBy, setSortBy] = useState('default');
+  const [sortDir, setSortDir] = useState('asc');
+
+  const displayedApis = useMemo(() => {
+    const filtered = filterList(APIList, {
+      search: searchQuery,
+      searchFields: LIBRARY_SEARCH_FIELDS
+    });
+    return sortList(filtered, {
+      sortBy,
+      sortDir,
+      accessors: LIBRARY_SORT_ACCESSORS
+    });
+  }, [APIList, searchQuery, sortBy, sortDir]);
 
   const handleConfigure = useCallback((api) => {
     setMethod(api.method);
@@ -112,13 +160,73 @@ function API_Library() {
   }, [openContextMenu, handleConfigure, handleOpenInNewTab, navigate, copyToClipboard]);
 
   return (
-    <motion.div 
-      className="api-grid"
-      variants={gridVariants}
-      initial="hidden"
-      animate="visible"
-    >
-      {APIList.map((api) => {
+    <div className="u-flex u-flex-col u-gap-4">
+      <div className="p-card u-p-3 u-flex u-items-center u-justify-between u-flex-wrap u-gap-3">
+        <div className="u-flex u-items-center u-gap-2 u-flex-1" style={{ minWidth: 220, maxWidth: 420 }}>
+          <Search size={14} className="u-muted" style={{ flexShrink: 0 }} />
+          <input
+            type="text"
+            className="p-input u-text-xs"
+            placeholder="Search APIs by name, category, method, or developer..."
+            value={searchQuery}
+            onChange={(e) => setSearchQuery(e.target.value)}
+          />
+        </div>
+
+        <div className="u-flex u-items-center u-gap-2 u-flex-wrap">
+          <span className="p-badge u-mono">
+            {displayedApis.length} / {APIList.length} APIs
+          </span>
+
+          <div className="u-flex u-items-center u-gap-1">
+            <div style={{ minWidth: 155 }}>
+              <CustomDropdown
+                value={sortBy}
+                options={LIBRARY_SORT_OPTIONS}
+                icon={<ArrowUpDown size={13} />}
+                onChange={(e) => {
+                  setSortBy(e.target.value);
+                  setSortDir('asc');
+                }}
+              />
+            </div>
+            {sortBy !== 'default' && (
+              <button
+                type="button"
+                className="p-btn p-btn-icon"
+                onClick={() => setSortDir((d) => (d === 'asc' ? 'desc' : 'asc'))}
+                title={sortDir === 'asc' ? 'Ascending (click to reverse)' : 'Descending (click to reverse)'}
+              >
+                {sortDir === 'asc' ? <ArrowUp size={13} /> : <ArrowDown size={13} />}
+              </button>
+            )}
+          </div>
+
+          {onRefresh && (
+            <button
+              type="button"
+              className="p-btn p-btn-icon"
+              onClick={onRefresh}
+              title="Refresh Library"
+            >
+              <RefreshCw size={13} />
+            </button>
+          )}
+        </div>
+      </div>
+
+      {displayedApis.length === 0 ? (
+        <div className="p-card u-p-6 u-muted u-text-sm u-text-center">
+          No APIs match "{searchQuery}".
+        </div>
+      ) : (
+        <motion.div 
+          className="api-grid"
+          variants={gridVariants}
+          initial="hidden"
+          animate="visible"
+        >
+          {displayedApis.map((api) => {
         const isFeatured = api.priority === 100;
         return (
           <motion.div 
@@ -182,7 +290,9 @@ function API_Library() {
           </motion.div>
         );
       })}
-    </motion.div>
+        </motion.div>
+      )}
+    </div>
   );
 }
 

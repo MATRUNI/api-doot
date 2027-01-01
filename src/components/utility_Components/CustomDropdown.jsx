@@ -65,7 +65,9 @@ export function CustomDropdown({ value, onChange, options = [], icon, className 
       >
         <span className="dropdown-label">
           {selectedOption?.icon || icon}
-          <span>{selectedOption?.label || value}</span>
+          <span style={selectedOption?.color ? { color: selectedOption.color, fontWeight: 700 } : undefined}>
+            {selectedOption?.label || value}
+          </span>
         </span>
         <motion.div animate={{ rotate: isOpen ? 180 : 0 }} transition={{ duration: 0.2 }}>
           <ChevronDown size={14} />
@@ -91,7 +93,9 @@ export function CustomDropdown({ value, onChange, options = [], icon, className 
                 }}
               >
                 {option.icon && <span className="dropdown-item-icon">{option.icon}</span>}
-                <span>{option.label}</span>
+                <span style={option.color ? { color: option.color, fontWeight: 700 } : undefined}>
+                  {option.label}
+                </span>
               </motion.li>
             ))}
           </motion.ul>

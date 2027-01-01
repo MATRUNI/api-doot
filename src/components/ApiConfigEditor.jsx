@@ -253,7 +253,7 @@ export default function ApiConfigEditor({
   };
 
   return (
-    <form className="p-card u-flex u-flex-col u-gap-4 u-p-6" onSubmit={handleSubmit}>
+    <form className={`p-card u-flex u-flex-col u-gap-4 ${isMobile ? 'u-p-3' : 'u-p-6'}`} onSubmit={handleSubmit}>
       <div className="u-flex u-items-center u-justify-between u-flex-wrap u-gap-3 u-border-b" style={{ paddingBottom: 12 }}>
         <div>
           <span className="p-label t-brand">
@@ -264,7 +264,7 @@ export default function ApiConfigEditor({
           </h2>
         </div>
 
-        <div className="u-flex u-items-center u-gap-2">
+        <div className="u-flex u-items-center u-flex-wrap u-gap-2">
           {onCancel && (
             <button type="button" className="p-btn p-btn-sm" onClick={onCancel} disabled={isSaving}>
               <X size={14} /> Cancel
@@ -283,7 +283,7 @@ export default function ApiConfigEditor({
         </div>
       )}
 
-      <div className="p-tabs">
+      <div className="p-tabs" style={isMobile ? { flexWrap: 'wrap' } : undefined}>
         <button type="button" className={`p-tab ${activeTab === 'summary' ? 'active' : ''}`} onClick={() => setActiveTab('summary')}>
           <Settings size={13} /> 1. API Summary
         </button>

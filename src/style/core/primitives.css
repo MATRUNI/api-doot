@@ -219,6 +219,7 @@
 .m-delete { background: rgba(248, 81, 73, 0.12); color: var(--method-delete); border-color: rgba(248, 81, 73, 0.35); }
 .m-head { background: rgba(236, 72, 153, 0.12); color: #ec4899; border-color: rgba(236, 72, 153, 0.35); }
 .m-options { background: rgba(99, 102, 241, 0.12); color: #818cf8; border-color: rgba(99, 102, 241, 0.35); }
+.m-any { background: rgba(20, 184, 166, 0.12); color: #14b8a6; border-color: rgba(20, 184, 166, 0.35); }
 
 /* Tabs */
 .p-tabs {
